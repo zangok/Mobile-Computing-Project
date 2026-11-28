@@ -158,7 +158,8 @@ def score(command, model, clips, reports, manifest, protocol):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("session", choices=("n-pilot", "a-pilot"))
+    parser.add_argument("session")
+    parser.add_argument("--ledger", type=Path, default=RUNS / "pilot-ledger.sqlite")
     parser.add_argument("--attempt", type=int)
     parser.add_argument("--check", action="store_true", help="Verify the sandbox and stage one patch without scoring")
     args = parser.parse_args()
@@ -167,7 +168,7 @@ def main():
         protocol = candidate_gate.load(ROOT / "protocol.json")
         clips = checked_inputs(manifest)
         binary = codex_path()
-        ledger_path = RUNS / "pilot-ledger.sqlite"
+        ledger_path = args.ledger.resolve()
         if not ledger_path.is_file():
             raise ValueError("Pilot ledger is missing")
         with sqlite3.connect(ledger_path) as db:
@@ -183,10 +184,10 @@ def main():
                 number = row["attempt"]
                 name = f"{args.session}-{number:02d}"
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-                run = RUNS / "pilot-scores" / name / stamp
+                run = ledger_path.parent / "pilot-scores" / name / stamp
                 reports = run / "reports"
                 reports.mkdir(parents=True)
-                model = stage(run, RUNS / f"{name}.patch", row["revision"])
+                model = stage(run, ledger_path.parent / f"{name}.patch", row["revision"])
                 command = sandbox(binary, run)
                 print(f"{name}  {reports}", flush=True)
                 if args.check:

@@ -32,3 +32,9 @@ Keep the 640 × 360 workload at 30 fps, the pinned B1, the numerical and quality
 - **N** collects separate one-shot proposals before giving the agent candidate feedback. Evaluate the collected proposals in the researcher context.
 - **A** allows profiling, testing, and revision against development inputs during the session. The independent evaluator scores each versioned submission.
 - Pilot both conditions before starting the three sessions per condition prescribed in the protocol. Check the five-candidate and 45-minute limits, including failed submissions, review command and decision logs, and confirm B1 can be restored. Keep pilot attempts out of the final comparison.
+
+## Formal collection after the completed workflow pilots
+
+Use the [formal commands](FORMAL_RUNS.md) and the fixed [task packet](STUDY_TASK.md). Retain the same two model edit paths for both conditions. Use six clean checkouts and a separate formal ledger. The runner starts each session's 45-minute timer, reserves each attempt, stops active work at cutoff, and saves successful submissions automatically. N starts each proposal with the original source in a fresh context. A resumes one continuing context with its latest candidate. Full independent scoring follows each session's collection, with development evaluation available to A during collection.
+
+The completed pilots are archived in [the pilot evidence bundle](evidence/pilots/README.md). Their aggregate scores and original patches are versioned. Raw operator logs and datasets stay in the local ignored directories. The formal plan fixes the model and reasoning setting, the identical starter tree, input hashes, and procedure hashes before collection.

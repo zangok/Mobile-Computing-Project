@@ -28,8 +28,7 @@ CREATE TABLE IF NOT EXISTS submissions (
     submitted REAL NOT NULL,
     outcome TEXT,
     evidence TEXT,
-    PRIMARY KEY (session, attempt),
-    UNIQUE (session, revision)
+    PRIMARY KEY (session, attempt)
 );
 """
 
