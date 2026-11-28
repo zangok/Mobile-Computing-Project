@@ -1,0 +1,88 @@
+diff --git a/candidate-model/fastdvdnet.py b/candidate-model/fastdvdnet.py
+index a865bd5..aa574f0 100644
+--- a/candidate-model/fastdvdnet.py
++++ b/candidate-model/fastdvdnet.py
+@@ -19,8 +19,9 @@ def temp_denoise(model, noisyframe, sigma_noise):
+ 	if expanded_w:
+ 		expanded_w = 4-expanded_w
+ 	padexp = (0, expanded_w, 0, expanded_h)
+-	noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
+-	sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
++	if expanded_h or expanded_w:
++		noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
++		sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
+ 
+ 	# denoise
+ 	out = torch.clamp(model(noisyframe, sigma_noise), 0., 1.)
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..b7fe639 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -1,6 +1,7 @@
+ """
+ Definition of the FastDVDnet model
+ """
++import copy
+ import torch
+ import torch.nn as nn
+ 
+@@ -148,6 +149,38 @@ class FastDVDnet(nn.Module):
+ 		self.temp2 = DenBlock(num_input_frames=3)
+ 		# Init weights
+ 		self.reset_params()
++		# A tuple keeps derived inference modules out of the checkpoint namespace.
++		self._inference_stages = None
++
++	def train(self, mode=True):
++		self._inference_stages = None
++		return super().train(mode)
++
++	def _apply(self, fn, recurse=True):
++		self._inference_stages = None
++		return super()._apply(fn, recurse=recurse)
++
++	def _load_from_state_dict(self, *args, **kwargs):
++		self._inference_stages = None
++		return super()._load_from_state_dict(*args, **kwargs)
++
++	def _fp16_inference_stages(self):
++		if self._inference_stages is None:
++			stages = (copy.deepcopy(self.temp1), copy.deepcopy(self.temp2))
++			for stage in stages:
++				# Fold in FP32 using the already-rounded FP16 checkpoint values,
++				# then round the derived convolution parameters only once.
++				stage.float()
++				for module in stage.modules():
++					if isinstance(module, nn.Sequential):
++						for index in range(len(module) - 1):
++							conv, bn = module[index], module[index + 1]
++							if isinstance(conv, nn.Conv2d) and isinstance(bn, nn.BatchNorm2d):
++								module[index] = torch.nn.utils.fusion.fuse_conv_bn_eval(conv, bn)
++								module[index + 1] = nn.Identity()
++				stage.half()
++			self._inference_stages = stages
++		return self._inference_stages
+ 
+ 	@staticmethod
+ 	def weight_init(m):
+@@ -165,13 +198,16 @@ class FastDVDnet(nn.Module):
+ 		'''
+ 		# Unpack inputs
+ 		(x0, x1, x2, x3, x4) = tuple(x[:, 3*m:3*m+3, :, :] for m in range(self.num_input_frames))
++		temp1, temp2 = self.temp1, self.temp2
++		if not self.training and not torch.is_grad_enabled() and x.is_cuda and x.dtype == torch.float16:
++			temp1, temp2 = self._fp16_inference_stages()
+ 
+ 		# First stage
+-		x20 = self.temp1(x0, x1, x2, noise_map)
+-		x21 = self.temp1(x1, x2, x3, noise_map)
+-		x22 = self.temp1(x2, x3, x4, noise_map)
++		x20 = temp1(x0, x1, x2, noise_map)
++		x21 = temp1(x1, x2, x3, noise_map)
++		x22 = temp1(x2, x3, x4, noise_map)
+ 
+ 		#Second stage
+-		x = self.temp2(x20, x21, x22, noise_map)
++		x = temp2(x20, x21, x22, noise_map)
+ 
+ 		return x

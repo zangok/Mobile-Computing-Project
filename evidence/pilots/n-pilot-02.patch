@@ -1,0 +1,84 @@
+--- a/candidate-model/fastdvdnet.py
++++ b/candidate-model/fastdvdnet.py
+@@ -19,8 +19,10 @@
+ 	if expanded_w:
+ 		expanded_w = 4-expanded_w
+ 	padexp = (0, expanded_w, 0, expanded_h)
+-	noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
+-	sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
++	# Zero padding still copies both tensors and can change their memory format.
++	if expanded_h or expanded_w:
++		noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
++		sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
+ 
+ 	# denoise
+ 	out = torch.clamp(model(noisyframe, sigma_noise), 0., 1.)
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -146,6 +146,8 @@
+ 		# Define models of each denoising stage
+ 		self.temp1 = DenBlock(num_input_frames=3)
+ 		self.temp2 = DenBlock(num_input_frames=3)
++		# One bounded, non-persistent inference graph; checkpoint keys stay intact.
++		self._inference_graph = None
+ 		# Init weights
+ 		self.reset_params()
+ 
+@@ -158,7 +160,57 @@
+ 		for _, m in enumerate(self.modules()):
+ 			self.weight_init(m)
+ 
++	def _apply(self, fn, recurse=True):
++		self._inference_graph = None
++		return super()._apply(fn, recurse=recurse)
++
++	def train(self, mode=True):
++		self._inference_graph = None
++		return super().train(mode)
++
++	def _load_from_state_dict(self, *args, **kwargs):
++		self._inference_graph = None
++		return super()._load_from_state_dict(*args, **kwargs)
++
+ 	def forward(self, x, noise_map):
++		# Capture only the fixed-precision inference path. Training, CPU, other
++		# dtypes, and callers already capturing a graph retain eager execution.
++		if (self.training or torch.is_grad_enabled() or not x.is_cuda
++				or x.dtype != torch.float16 or noise_map.device != x.device
++				or noise_map.dtype != x.dtype
++				or not x.is_contiguous(memory_format=torch.channels_last)):
++			return self._forward_eager(x, noise_map)
++		with torch.cuda.device(x.device):
++			if torch.cuda.is_current_stream_capturing():
++				return self._forward_eager(x, noise_map)
++			stream = torch.cuda.current_stream(x.device)
++			key = (x.shape, x.stride(), noise_map.shape, noise_map.stride(),
++				x.device, x.dtype, torch.is_inference_mode_enabled(), stream.cuda_stream)
++			cached = self._inference_graph
++			if cached is None or cached[0] != key:
++				# Own inputs so replay never retains or overwrites caller buffers.
++				static_x = x.clone()
++				static_noise = noise_map.clone()
++				warmup_stream = torch.cuda.Stream(device=x.device)
++				warmup_stream.wait_stream(stream)
++				with torch.cuda.stream(warmup_stream):
++					for _ in range(3):
++						self._forward_eager(static_x, static_noise)
++				stream.wait_stream(warmup_stream)
++				graph = torch.cuda.CUDAGraph()
++				with torch.cuda.graph(graph, stream=warmup_stream):
++					static_out = self._forward_eager(static_x, static_noise)
++				stream.wait_stream(warmup_stream)
++				cached = (key, graph, static_x, static_noise, static_out)
++				self._inference_graph = cached
++			_, graph, static_x, static_noise, static_out = cached
++			static_x.copy_(x)
++			static_noise.copy_(noise_map)
++			graph.replay()
++			# Match eager output ownership: later calls must not change this result.
++			return static_out.clone()
++
++	def _forward_eager(self, x, noise_map):
+ 		'''Args:
+ 			x: Tensor, [N, num_frames*C, H, W] in the [0., 1.] range
+ 			noise_map: Tensor [N, 1, H, W] in the [0., 1.] range

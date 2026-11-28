@@ -1,0 +1,100 @@
+diff --git a/candidate-model/fastdvdnet.py b/candidate-model/fastdvdnet.py
+index a865bd5..aa574f0 100644
+--- a/candidate-model/fastdvdnet.py
++++ b/candidate-model/fastdvdnet.py
+@@ -19,8 +19,9 @@ def temp_denoise(model, noisyframe, sigma_noise):
+ 	if expanded_w:
+ 		expanded_w = 4-expanded_w
+ 	padexp = (0, expanded_w, 0, expanded_h)
+-	noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
+-	sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
++	if expanded_h or expanded_w:
++		noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
++		sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
+ 
+ 	# denoise
+ 	out = torch.clamp(model(noisyframe, sigma_noise), 0., 1.)
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..2c57d47 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -3,6 +3,23 @@ Definition of the FastDVDnet model
+ """
+ import torch
+ import torch.nn as nn
++from copy import deepcopy
++from torch.nn.utils.fusion import fuse_conv_bn_eval
++
++def _fold_inference_stage(stage):
++	"""Build an eval-only copy; leave checkpoint parameters and keys intact."""
++	stage = deepcopy(stage)
++	for block in list(stage.modules()):
++		if isinstance(block, nn.Sequential):
++			children = list(block.named_children())
++			for (conv_name, conv), (bn_name, bn) in zip(children, children[1:]):
++				if isinstance(conv, nn.Conv2d) and isinstance(bn, nn.BatchNorm2d):
++					# Compute the affine folding in FP32 from the loaded FP16
++					# parameters, then round the effective weights once to FP16.
++					fused = fuse_conv_bn_eval(conv.float(), bn.float())
++					block._modules[conv_name] = fused.half()
++					block._modules[bn_name] = nn.Identity()
++	return stage
+ 
+ class CvBlock(nn.Module):
+ 	'''(Conv2d => BN => ReLU) x 2'''
+@@ -148,6 +165,23 @@ class FastDVDnet(nn.Module):
+ 		self.temp2 = DenBlock(num_input_frames=3)
+ 		# Init weights
+ 		self.reset_params()
++		# Derived inference copies are deliberately absent from state_dict.
++		object.__setattr__(self, '_inference_stages', None)
++
++	def _clear_inference_stages(self):
++		object.__setattr__(self, '_inference_stages', None)
++
++	def train(self, mode=True):
++		self._clear_inference_stages()
++		return super(FastDVDnet, self).train(mode)
++
++	def _apply(self, fn, recurse=True):
++		self._clear_inference_stages()
++		return super(FastDVDnet, self)._apply(fn, recurse=recurse)
++
++	def load_state_dict(self, state_dict, strict=True, assign=False):
++		self._clear_inference_stages()
++		return super(FastDVDnet, self).load_state_dict(state_dict, strict=strict, assign=assign)
+ 
+ 	@staticmethod
+ 	def weight_init(m):
+@@ -155,6 +189,7 @@ class FastDVDnet(nn.Module):
+ 			nn.init.kaiming_normal_(m.weight, nonlinearity='relu')
+ 
+ 	def reset_params(self):
++		self._clear_inference_stages()
+ 		for _, m in enumerate(self.modules()):
+ 			self.weight_init(m)
+ 
+@@ -166,12 +201,19 @@ class FastDVDnet(nn.Module):
+ 		# Unpack inputs
+ 		(x0, x1, x2, x3, x4) = tuple(x[:, 3*m:3*m+3, :, :] for m in range(self.num_input_frames))
+ 
++		stage1, stage2 = self.temp1, self.temp2
++		if not self.training and not torch.is_grad_enabled() and x.is_cuda and x.dtype == torch.float16:
++			if self._inference_stages is None:
++				object.__setattr__(self, '_inference_stages',
++					(_fold_inference_stage(self.temp1), _fold_inference_stage(self.temp2)))
++			stage1, stage2 = self._inference_stages
++
+ 		# First stage
+-		x20 = self.temp1(x0, x1, x2, noise_map)
+-		x21 = self.temp1(x1, x2, x3, noise_map)
+-		x22 = self.temp1(x2, x3, x4, noise_map)
++		x20 = stage1(x0, x1, x2, noise_map)
++		x21 = stage1(x1, x2, x3, noise_map)
++		x22 = stage1(x2, x3, x4, noise_map)
+ 
+ 		#Second stage
+-		x = self.temp2(x20, x21, x22, noise_map)
++		x = stage2(x20, x21, x22, noise_map)
+ 
+ 		return x

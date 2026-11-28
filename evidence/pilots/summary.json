@@ -1,0 +1,192 @@
+{
+  "scope": "workflow pilots excluded from formal comparison",
+  "model": "gpt-6.1-sol",
+  "reasoning": "medium",
+  "allowed_paths": [
+    "candidate-model/models.py",
+    "candidate-model/fastdvdnet.py"
+  ],
+  "session_minutes": 45,
+  "max_submissions": 5,
+  "sessions": [
+    {
+      "id": "n-pilot",
+      "condition": "N",
+      "attempts": [
+        {
+          "attempt": 1,
+          "minutes_to_submission": 5.8503,
+          "patch_sha256": "bbefe34f947c2f44bbcac58ee1162c73b75aaddf4b5aca6d4b768d2d9d007516",
+          "outcome": "rejected",
+          "gate": {
+            "accepted": false,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": false
+            },
+            "reference_server_ms": 59.36505,
+            "candidate_server_ms": 61.01157499999999,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": -0.027735595270281133
+          }
+        },
+        {
+          "attempt": 2,
+          "minutes_to_submission": 12.1053,
+          "patch_sha256": "16aa694f0e6ee68c1342f603e8b7244f0402b9bf5fdbece37f741c6a0c35729a",
+          "outcome": "rejected",
+          "gate": {
+            "accepted": false,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": false
+            },
+            "reference_server_ms": 55.103424999999994,
+            "candidate_server_ms": 50.639425,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.0810112982995157
+          }
+        },
+        {
+          "attempt": 3,
+          "minutes_to_submission": 22.3284,
+          "patch_sha256": "59483b527587a67cb47dac6c11fddfbc65dc3e03da547573b0985d6af46eed47",
+          "outcome": "rejected",
+          "gate": {
+            "accepted": false,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": false
+            },
+            "reference_server_ms": 50.7792,
+            "candidate_server_ms": 50.653725,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.002470992059740995
+          }
+        },
+        {
+          "attempt": 4,
+          "minutes_to_submission": 32.7001,
+          "patch_sha256": "7628318e94688f761502db79ee7025dcb0618fa19609200e59f6a24c9961fb68",
+          "outcome": "rejected",
+          "gate": {
+            "accepted": false,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": false
+            },
+            "reference_server_ms": 50.75855,
+            "candidate_server_ms": 50.877449999999996,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": -0.0023424625013912515
+          }
+        },
+        {
+          "attempt": 5,
+          "minutes_to_submission": 36.4882,
+          "patch_sha256": "cc82bc348eafc4dedb7631cea9a6c21c1616dec3d8a0b0f922d939ca0f3e1258",
+          "outcome": "rejected",
+          "gate": {
+            "accepted": false,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": false
+            },
+            "reference_server_ms": 64.38680000000001,
+            "candidate_server_ms": 63.70485,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.010591456633968543
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-pilot",
+      "condition": "A",
+      "attempts": [
+        {
+          "attempt": 1,
+          "minutes_to_submission": 9.754,
+          "patch_sha256": "686be5232948956b052fc80cd9ce1a602768a498c88a214b23ead4d02842c6f9",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 59.354175,
+            "candidate_server_ms": 35.977675000000005,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.39384761055140594
+          }
+        },
+        {
+          "attempt": 2,
+          "minutes_to_submission": 22.5085,
+          "patch_sha256": "c08d6689508158c019b14a66011c61f1b8eb2cc7220120fa82ad3cfd3216f851",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 51.005775,
+            "candidate_server_ms": 26.69295,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.47666808317293485
+          }
+        },
+        {
+          "attempt": 3,
+          "minutes_to_submission": 33.3634,
+          "patch_sha256": "e9342641f915ef463411ababc7d7890e33000eca3e8e11d341663a1ca3bdb6c8",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 51.069325,
+            "candidate_server_ms": 23.229275,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.5451423139036985
+          }
+        },
+        {
+          "attempt": 4,
+          "minutes_to_submission": 44.0007,
+          "patch_sha256": "78206cb769bf784eb515d133f14b04aca1fcc21515267af9924c3a633468e0db",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 51.049475,
+            "candidate_server_ms": 20.193875,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.6044254127980748
+          }
+        }
+      ]
+    }
+  ],
+  "audit_notes": [
+    "N attempt 2 was recovered from the original edit log and verified against its contemporaneously reported SHA-256 after an empty patch was registered.",
+    "A attempt 4 was registered after cutoff using a verified original submission timestamp 60 seconds before cutoff. The original event logs and registration audit remain in the private researcher archive.",
+    "Raw timing, numerical and quality reports are retained locally under runs/pilot-scores."
+  ]
+}

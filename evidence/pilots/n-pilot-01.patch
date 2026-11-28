@@ -1,0 +1,116 @@
+diff --git a/candidate-model/fastdvdnet.py b/candidate-model/fastdvdnet.py
+index a865bd5..aa574f0 100644
+--- a/candidate-model/fastdvdnet.py
++++ b/candidate-model/fastdvdnet.py
+@@ -19,8 +19,9 @@ def temp_denoise(model, noisyframe, sigma_noise):
+ 	if expanded_w:
+ 		expanded_w = 4-expanded_w
+ 	padexp = (0, expanded_w, 0, expanded_h)
+-	noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
+-	sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
++	if expanded_h or expanded_w:
++		noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
++		sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
+ 
+ 	# denoise
+ 	out = torch.clamp(model(noisyframe, sigma_noise), 0., 1.)
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..f267b22 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -3,12 +3,58 @@ Definition of the FastDVDnet model
+ """
+ import torch
+ import torch.nn as nn
++from copy import deepcopy
++from torch.nn.utils.fusion import fuse_conv_bn_eval
++
++
++class _InferenceSequential(nn.Sequential):
++	"""Keep checkpoint modules intact; cache folded CUDA FP16 inference layers."""
++	def __init__(self, *args):
++		super().__init__(*args)
++		# Deliberately unregistered: state_dict retains the original checkpoint keys.
++		self.__dict__['_inference_layers'] = None
++
++	def train(self, mode=True):
++		self.__dict__['_inference_layers'] = None
++		return super().train(mode)
++
++	def _apply(self, fn, recurse=True):
++		self.__dict__['_inference_layers'] = None
++		return super()._apply(fn, recurse=recurse)
++
++	def _load_from_state_dict(self, *args, **kwargs):
++		self.__dict__['_inference_layers'] = None
++		return super()._load_from_state_dict(*args, **kwargs)
++
++	def forward(self, x):
++		if self.training or torch.is_grad_enabled() or not x.is_cuda or x.dtype != torch.float16:
++			return super().forward(x)
++		layers = self.__dict__['_inference_layers']
++		if layers is None:
++			layers = []
++			modules = list(self.children())
++			index = 0
++			while index < len(modules):
++				layer = modules[index]
++				if (isinstance(layer, nn.Conv2d) and index + 1 < len(modules)
++						and isinstance(modules[index + 1], nn.BatchNorm2d)):
++					# Fold in FP32 to avoid rounding intermediate scale factors in FP16.
++					# The convolution itself still runs with FP16 weights and activations.
++					layer = fuse_conv_bn_eval(deepcopy(layer).float(),
++						deepcopy(modules[index + 1]).float()).to(dtype=layer.weight.dtype)
++					index += 1
++				layers.append(layer)
++				index += 1
++			self.__dict__['_inference_layers'] = tuple(layers)
++		for layer in layers:
++			x = layer(x)
++		return x
+ 
+ class CvBlock(nn.Module):
+ 	'''(Conv2d => BN => ReLU) x 2'''
+ 	def __init__(self, in_ch, out_ch):
+ 		super(CvBlock, self).__init__()
+-		self.convblock = nn.Sequential(
++		self.convblock = _InferenceSequential(
+ 			nn.Conv2d(in_ch, out_ch, kernel_size=3, padding=1, bias=False),
+ 			nn.BatchNorm2d(out_ch),
+ 			nn.ReLU(inplace=True),
+@@ -25,7 +71,7 @@ class InputCvBlock(nn.Module):
+ 	def __init__(self, num_in_frames, out_ch):
+ 		super(InputCvBlock, self).__init__()
+ 		self.interm_ch = 30
+-		self.convblock = nn.Sequential(
++		self.convblock = _InferenceSequential(
+ 			nn.Conv2d(num_in_frames*(3+1), num_in_frames*self.interm_ch, \
+ 					  kernel_size=3, padding=1, groups=num_in_frames, bias=False),
+ 			nn.BatchNorm2d(num_in_frames*self.interm_ch),
+@@ -42,7 +88,7 @@ class DownBlock(nn.Module):
+ 	'''Downscale + (Conv2d => BN => ReLU)*2'''
+ 	def __init__(self, in_ch, out_ch):
+ 		super(DownBlock, self).__init__()
+-		self.convblock = nn.Sequential(
++		self.convblock = _InferenceSequential(
+ 			nn.Conv2d(in_ch, out_ch, kernel_size=3, padding=1, stride=2, bias=False),
+ 			nn.BatchNorm2d(out_ch),
+ 			nn.ReLU(inplace=True),
+@@ -56,7 +102,7 @@ class UpBlock(nn.Module):
+ 	'''(Conv2d => BN => ReLU)*2 + Upscale'''
+ 	def __init__(self, in_ch, out_ch):
+ 		super(UpBlock, self).__init__()
+-		self.convblock = nn.Sequential(
++		self.convblock = _InferenceSequential(
+ 			CvBlock(in_ch, in_ch),
+ 			nn.Conv2d(in_ch, out_ch*4, kernel_size=3, padding=1, bias=False),
+ 			nn.PixelShuffle(2)
+@@ -69,7 +115,7 @@ class OutputCvBlock(nn.Module):
+ 	'''Conv2d => BN => ReLU => Conv2d'''
+ 	def __init__(self, in_ch, out_ch):
+ 		super(OutputCvBlock, self).__init__()
+-		self.convblock = nn.Sequential(
++		self.convblock = _InferenceSequential(
+ 			nn.Conv2d(in_ch, in_ch, kernel_size=3, padding=1, bias=False),
+ 			nn.BatchNorm2d(in_ch),
+ 			nn.ReLU(inplace=True),

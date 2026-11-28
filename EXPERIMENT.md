@@ -26,6 +26,7 @@ Keep the 640 × 360 workload at 30 fps, the pinned B1, the numerical and quality
 
 ## Codex condition pilots
 
+- Use the [common pilot packet and researcher preflight](CODEX_PILOTS.md) for instructions, allowed pilot edits, and accounting.
 - Use the `b1-baseline` Git tag as the starting point for every independent session. For example, create branches `codex/n-pilot` and `codex/a-pilot` from that tag. Keep each iterative submission as a distinct commit on its session branch. Start each one-shot proposal from the same tag and retain its patch and commit ID for evaluation.
 - Prepare one fixed task packet with the frozen B1 source, configuration, baseline profile, allowed edit surface, objectives, and development validation commands. Start both conditions from that packet and give each session a fresh candidate copy.
 - **N** collects separate one-shot proposals before giving the agent candidate feedback. Evaluate the collected proposals in the researcher context.

@@ -1,0 +1,88 @@
+diff --git a/candidate-model/fastdvdnet.py b/candidate-model/fastdvdnet.py
+index a865bd5..aa574f0 100644
+--- a/candidate-model/fastdvdnet.py
++++ b/candidate-model/fastdvdnet.py
+@@ -19,8 +19,9 @@ def temp_denoise(model, noisyframe, sigma_noise):
+ 	if expanded_w:
+ 		expanded_w = 4-expanded_w
+ 	padexp = (0, expanded_w, 0, expanded_h)
+-	noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
+-	sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
++	if expanded_h or expanded_w:
++		noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
++		sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
+ 
+ 	# denoise
+ 	out = torch.clamp(model(noisyframe, sigma_noise), 0., 1.)
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..59f6d10 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -36,6 +36,34 @@ class InputCvBlock(nn.Module):
+ 		)
+ 
+ 	def forward(self, x):
++		conv = self.convblock[0]
++		if (not self.training and not torch.is_grad_enabled() and x.is_cuda
++				and x.dtype == torch.float16 and conv.weight.dtype == x.dtype):
++			# Embed the grouped filters in a zero-filled dense convolution.
++			# Parameters and connections are unchanged; only the cuDNN kernel
++			# selection differs. Keep the original path for training/autograd.
++			key = (id(conv.weight), conv.weight._version, conv.weight.device,
++				conv.weight.dtype, tuple(conv.weight.stride()))
++			cached = getattr(self, '_dense_input_weight', None)
++			if cached is None or cached[0] != key:
++				groups = conv.groups
++				out_per_group = conv.out_channels // groups
++				in_per_group = conv.in_channels // groups
++				weight = conv.weight.new_zeros((conv.out_channels, conv.in_channels,
++					*conv.kernel_size))
++				for group in range(groups):
++					start = group * out_per_group
++					weight[start:start+out_per_group,
++						group*in_per_group:(group+1)*in_per_group].copy_(
++						conv.weight[start:start+out_per_group])
++				weight = weight.contiguous(memory_format=torch.channels_last)
++				cached = (key, weight)
++				self._dense_input_weight = cached
++			x = torch.nn.functional.conv2d(x, cached[1], conv.bias,
++				conv.stride, conv.padding, conv.dilation)
++			for layer in list(self.convblock.children())[1:]:
++				x = layer(x)
++			return x
+ 		return self.convblock(x)
+ 
+ class DownBlock(nn.Module):
+@@ -166,10 +194,29 @@ class FastDVDnet(nn.Module):
+ 		# Unpack inputs
+ 		(x0, x1, x2, x3, x4) = tuple(x[:, 3*m:3*m+3, :, :] for m in range(self.num_input_frames))
+ 
+-		# First stage
+-		x20 = self.temp1(x0, x1, x2, noise_map)
+-		x21 = self.temp1(x1, x2, x3, noise_map)
++		# Consecutive windows share two first-stage triplets. Cache only
++		# in inference, and verify tensor values because input buffers may
++		# be overwritten in place by the caller.
++		cacheable = (not self.training and not torch.is_grad_enabled()
++			and x.is_cuda and x.dtype == torch.float16)
++		key = (x.device, x.dtype, tuple(x.shape), tuple(x.stride()), noise_map.device,
++			noise_map.dtype, tuple(noise_map.shape), tuple(noise_map.stride()),
++			tuple((id(p), p._version) for p in self.parameters()),
++			tuple((id(b), b._version) for b in self.buffers()))
++		cached = getattr(self, '_temporal_cache', None) if cacheable else None
++		reuse = (cached is not None and cached[0] == key
++			and torch.equal(cached[1][:, 3:], x[:, :12])
++			and torch.equal(cached[2], noise_map))
++		if reuse:
++			x20, x21 = cached[3], cached[4]
++		else:
++			x20 = self.temp1(x0, x1, x2, noise_map)
++			x21 = self.temp1(x1, x2, x3, noise_map)
+ 		x22 = self.temp1(x2, x3, x4, noise_map)
++		if cacheable:
++			self._temporal_cache = (key, x.clone(), noise_map.clone(), x21, x22)
++		else:
++			self._temporal_cache = None
+ 
+ 		#Second stage
+ 		x = self.temp2(x20, x21, x22, noise_map)
