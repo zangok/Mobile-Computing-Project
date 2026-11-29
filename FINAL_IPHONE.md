@@ -24,6 +24,8 @@ Select 5 sets and tap Start paired replays. Leave Safari in the foreground and k
 
 The server enforces five pairs for final collection, 30 fps input and output, the VP8 codec, and the fixed replay. Source hashes and the actual model label are logged for every session. The browser labels each trial with B1 or the selected candidate. Saved batch JSON and CSV files are placed beside the event log under `runs/final-preview/<candidate>/<timestamp>/batches/`. If a batch stops, retain its saved partial data before collecting a new complete batch.
 
+Verbose server logs are written to `server.log` beside the event log. Leave the terminal free of text selections while the service runs. If an older launch stops responding after terminal text is selected, press Esc and return to Safari. The initial N collection recovered this way after its first replay had already been saved, and then advanced to run 2.
+
 ## Collect A with the same procedure
 
 After N reports Batch complete, stop the laptop server with Ctrl+C. Start A using the command below, reload the same Safari page, and run another five-pair batch. A valid existing certificate is reused.

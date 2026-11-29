@@ -86,7 +86,8 @@ def main():
                    '--output-fps', '30', '--codec', 'VP8', '--warmup', '200',
                    '--cert', str(certificate / 'server.pem'), '--key', str(certificate / 'server-key.pem'),
                    '--ca-certificate', str(certificate / 'public/preview-ca.cer'),
-                   '--ca-download-port', str(args.certificate_port), '--events', str(events)]
+                   '--ca-download-port', str(args.certificate_port), '--events', str(events),
+                   '--log-file', str(events.parent / 'server.log')]
         print('Starting the preview. Open the iPhone links after the HTTPS server reports it is listening.', flush=True)
         return subprocess.run(command, cwd=ROOT).returncode
     except (OSError, ValueError, KeyError, StopIteration, subprocess.CalledProcessError) as error:

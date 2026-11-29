@@ -489,6 +489,7 @@ def main():
     parser.add_argument("--ca-certificate", type=Path, help="Public certificate offered for iPhone installation")
     parser.add_argument("--ca-download-port", type=int)
     parser.add_argument("--events", type=Path, default=Path("runs/preview-events.jsonl"))
+    parser.add_argument("--log-file", type=Path, help="Write server logs to a file instead of the terminal")
     args = parser.parse_args()
     if bool(args.cert) != bool(args.key):
         parser.error("--cert and --key must be supplied together")
@@ -519,7 +520,10 @@ def main():
     if args.cert:
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls.load_cert_chain(args.cert, args.key)
-    logging.basicConfig(level=logging.INFO)
+    if args.log_file:
+        args.log_file.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(level=logging.INFO, filename=args.log_file,
+                        encoding="utf-8" if args.log_file else None)
     with ThreadPoolExecutor(max_workers=1) as executor:
         reference_processor = None
         if args.configuration == "passthrough":
