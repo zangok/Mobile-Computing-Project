@@ -11,7 +11,7 @@ from summarize_preview import score_replay_window
 MODES = ("b1", "passthrough")
 
 
-def trial_metadata(value):
+def trial_metadata(value, modes=MODES):
     if (not isinstance(value, dict) or not isinstance(value.get("id"), str)
             or not re.fullmatch(r"[0-9a-f]{32}", value["id"])
             or type(value.get("pairs")) is not int or not 1 <= value["pairs"] <= 5
@@ -19,13 +19,13 @@ def trial_metadata(value):
         raise ValueError("Invalid replay batch trial")
     pair, position = divmod(value["index"], 2)
     return {"id": value["id"], "pairs": value["pairs"], "index": value["index"],
-            "pair": pair + 1, "mode": MODES[(pair + position) % 2]}
+            "pair": pair + 1, "mode": modes[(pair + position) % 2]}
 
 
-def aggregate(trials):
+def aggregate(trials, modes=MODES):
     rows = []
     for duration in (30, 60):
-        for mode in MODES:
+        for mode in modes:
             windows = [trial["windows"][str(duration)] for trial in trials
                        if trial["mode"] == mode and str(duration) in trial["windows"]]
             if not windows:
@@ -42,8 +42,8 @@ def aggregate(trials):
     return rows
 
 
-def save_trial(output, trial, session, report, replay_digest):
-    if (report.get("source") != "replay" or report.get("finish_reason") != "replay-ended"
+def save_trial(output, trial, session, report, replay_digest, modes=MODES):
+    if (trial["mode"] not in modes or report.get("source") != "replay" or report.get("finish_reason") != "replay-ended"
             or not isinstance(report.get("replay"), dict)
             or report["replay"].get("sha256") != replay_digest):
         raise ValueError("Batch scoring requires the complete pinned replay")
@@ -51,8 +51,10 @@ def save_trial(output, trial, session, report, replay_digest):
     output.mkdir(parents=True, exist_ok=True)
     target = output / f"batch-{trial['id']}.json"
     batch = (json.loads(target.read_text(encoding="utf-8")) if target.exists() else
-             {"batch_id": trial["id"], "pairs": trial["pairs"], "replay_sha256": replay_digest, "trials": []})
-    if batch["pairs"] != trial["pairs"] or batch["replay_sha256"] != replay_digest:
+             {"batch_id": trial["id"], "pairs": trial["pairs"], "replay_sha256": replay_digest,
+              "modes": list(modes), "trials": []})
+    if (batch["pairs"] != trial["pairs"] or batch["replay_sha256"] != replay_digest
+            or batch.get("modes", list(MODES)) != list(modes)):
         raise ValueError("Batch settings changed between trials")
     if trial["index"] < len(batch["trials"]):
         if batch["trials"][trial["index"]]["session"] == session:
@@ -70,7 +72,7 @@ def save_trial(output, trial, session, report, replay_digest):
         except ValueError as error:
             saved["errors"][str(length)] = str(error)
     batch["trials"].append(saved)
-    batch["aggregate"] = aggregate(batch["trials"])
+    batch["aggregate"] = aggregate(batch["trials"], modes)
     batch["valid_runs"] = sum(not item["errors"] for item in batch["trials"])
     batch["complete"] = len(batch["trials"]) == batch["pairs"] * 2
     pending = target.with_suffix(".tmp")

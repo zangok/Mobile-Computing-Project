@@ -20,10 +20,10 @@ from aiortc.mediastreams import MediaStreamError
 from av import VideoFrame
 import numpy as np
 
-from baseline import CONFIGURATIONS, CPU_CONFIGURATIONS, WindowPacker, load_configuration, set_backend, sha256
+from baseline import CONFIGURATIONS, CPU_CONFIGURATIONS, WindowPacker, load_configuration, set_backend, sha256, upstream_files
 from frame_tag import HEIGHT, IMAGE_HEIGHT, TAG_ROWS, WIDTH, attach_tag, read_tag
 from pipeline import Frame, FrameHistory
-from replay_batch import save_trial, trial_metadata
+from replay_batch import MODES, save_trial, trial_metadata
 
 LOG = logging.getLogger(__name__)
 INPUT_FPS = 30
@@ -44,6 +44,7 @@ class Denoiser:
         import torch
 
         self.torch = torch
+        self.files_sha256 = {path.name: sha256(path) for path in upstream_files(upstream)}
         self.device = torch.device(device)
         set_backend(configuration)
         self.model, self.denoise, self.dtype, self.layout, self.execution = load_configuration(
@@ -216,9 +217,11 @@ class PreviewTrack(MediaStreamTrack):
 
 
 class PreviewServer:
-    def __init__(self, args, processor, executor):
+    def __init__(self, args, processor, executor, reference_processor=None):
         self.args = args
         self.processor = processor
+        self.reference_processor = reference_processor
+        self.batch_modes = ("b1", args.candidate_label) if reference_processor is not None else MODES
         self.executor = executor
         self.peer = None
         self.track = None
@@ -250,7 +253,9 @@ class PreviewServer:
             if not self.args.paired_replay:
                 raise web.HTTPBadRequest(text="Paired replay is not enabled")
             try:
-                trial = trial_metadata(offer["batch"])
+                trial = trial_metadata(offer["batch"], self.batch_modes)
+                if getattr(self.args, "required_pairs", None) and trial["pairs"] != self.args.required_pairs:
+                    raise ValueError(f"This evaluation requires {self.args.required_pairs} replay pairs")
             except ValueError as error:
                 raise web.HTTPBadRequest(text=str(error)) from error
         if self.peer is not None:
@@ -261,8 +266,18 @@ class PreviewServer:
         self.trial = trial
         configuration = "passthrough" if trial and trial["mode"] == "passthrough" else self.args.configuration
         processor = passthrough if configuration == "passthrough" else self.processor
+        if self.reference_processor is not None and trial and trial["mode"] == "b1":
+            processor = self.reference_processor
+        model_label = configuration
+        if trial and trial["mode"] == "b1":
+            model_label = "B1"
+        elif self.reference_processor is not None:
+            model_label = self.args.candidate_label
+        elif configuration == "passthrough":
+            model_label = "Pass-through"
         self.record("session_started", configuration=configuration, codec=self.args.codec,
-                    input_fps=INPUT_FPS, output_fps=self.args.output_fps, batch=trial)
+                    input_fps=INPUT_FPS, output_fps=self.args.output_fps, batch=trial,
+                    model_label=model_label, model_files_sha256=getattr(processor, "files_sha256", None))
         transceiver = peer.addTransceiver("video", direction="sendrecv")
         transceiver.setCodecPreferences([
             codec for codec in RTCRtpSender.getCapabilities("video").codecs
@@ -294,7 +309,7 @@ class PreviewServer:
                 if transceiver.currentDirection != "sendrecv":
                     raise ValueError("The preview requires bidirectional video")
             return web.json_response(dict(sdp=peer.localDescription.sdp, type=peer.localDescription.type,
-                                          session=self.session_id, configuration=configuration))
+                                          session=self.session_id, configuration=configuration, model_label=model_label))
         except asyncio.CancelledError:
             await self.close(peer)
             raise
@@ -360,6 +375,8 @@ class PreviewServer:
                                       input_fps=INPUT_FPS, output_fps=self.args.output_fps,
                                       replay_available=self.args.replay_file is not None,
                                       paired_replay=self.args.paired_replay,
+                                      required_pairs=getattr(self.args, "required_pairs", None),
+                                      candidate_label=getattr(self.args, "candidate_label", "candidate"),
                                       diagnostics_display_limit=DIAGNOSTIC_DISPLAY_LIMIT))
 
     async def diagnostics(self, request):
@@ -384,7 +401,7 @@ class PreviewServer:
                 raise web.HTTPBadRequest(text="Batch transport settings are inconsistent")
             try:
                 batch = save_trial(self.args.events.parent / "batches", self.trial,
-                                   self.session_id, report, self.replay_digest)
+                                   self.session_id, report, self.replay_digest, self.batch_modes)
             except ValueError as error:
                 raise web.HTTPBadRequest(text=str(error)) from error
             return web.json_response({"batch_id": batch["batch_id"], "saved_runs": len(batch["trials"]),
@@ -403,8 +420,8 @@ class PreviewServer:
                 self.events.close()
 
 
-def create_app(args, processor, executor):
-    server = PreviewServer(args, processor, executor)
+def create_app(args, processor, executor, reference_processor=None):
+    server = PreviewServer(args, processor, executor, reference_processor)
     app = web.Application(client_max_size=256 * 1024)
     directory = Path(__file__).resolve().parent
 
@@ -420,6 +437,24 @@ def create_app(args, processor, executor):
         return web.FileResponse(args.replay_file, headers={"Content-Type": "video/mp4"})
 
     app.cleanup_ctx.append(server.lifecycle)
+    if getattr(args, "ca_download_port", None):
+        async def serve_certificate(app):
+            certificate_app = web.Application()
+
+            async def certificate(request):
+                return web.FileResponse(args.ca_certificate,
+                    headers={"Content-Type": "application/x-x509-ca-cert"})
+
+            certificate_app.router.add_get("/preview-ca.cer", certificate)
+            runner = web.AppRunner(certificate_app)
+            await runner.setup()
+            try:
+                await web.TCPSite(runner, args.host, args.ca_download_port).start()
+                yield
+            finally:
+                await runner.cleanup()
+
+        app.cleanup_ctx.append(serve_certificate)
     app.add_routes([
         web.get("/", page), web.get("/preview.js", script), web.get("/replay.mp4", replay_file),
         web.post("/offer", server.offer), web.get("/stats", server.stats),
@@ -439,6 +474,9 @@ def main():
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--configuration", choices=("passthrough", *CONFIGURATIONS), default="fp16")
     parser.add_argument("--upstream", type=Path, default=Path("checkpoints/fastdvdnet"))
+    parser.add_argument("--reference-upstream", type=Path, help="Pair the selected candidate with this B1 model")
+    parser.add_argument("--candidate-label", choices=("candidate", "n-01", "a-01"), default="candidate")
+    parser.add_argument("--required-pairs", type=int, choices=(1, 2, 3, 4, 5))
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--sigma", choices=(10, 25, 50), type=int, default=25)
     parser.add_argument("--output-fps", type=int, choices=(15, 30), default=30)
@@ -448,10 +486,22 @@ def main():
     parser.add_argument("--codec", choices=("VP8", "H264"), default="VP8")
     parser.add_argument("--cert", type=Path)
     parser.add_argument("--key", type=Path)
+    parser.add_argument("--ca-certificate", type=Path, help="Public certificate offered for iPhone installation")
+    parser.add_argument("--ca-download-port", type=int)
     parser.add_argument("--events", type=Path, default=Path("runs/preview-events.jsonl"))
     args = parser.parse_args()
     if bool(args.cert) != bool(args.key):
         parser.error("--cert and --key must be supplied together")
+    if bool(args.ca_certificate) != bool(args.ca_download_port):
+        parser.error("Certificate download requires both --ca-certificate and --ca-download-port")
+    if args.ca_download_port and (not 1 <= args.ca_download_port <= 65535 or args.ca_download_port == args.port):
+        parser.error("Certificate download requires a distinct valid TCP port")
+    if args.ca_certificate and not args.ca_certificate.is_file():
+        parser.error("The public CA certificate file is missing")
+    if args.reference_upstream and (not args.paired_replay or args.configuration == "passthrough"):
+        parser.error("A B1 reference requires paired replay with a denoising candidate")
+    if args.required_pairs and not args.paired_replay:
+        parser.error("--required-pairs requires paired replay")
     if args.warmup < 0:
         parser.error("--warmup must be nonnegative")
     if args.replay_file is not None and not args.replay_file.is_file():
@@ -471,6 +521,7 @@ def main():
         tls.load_cert_chain(args.cert, args.key)
     logging.basicConfig(level=logging.INFO)
     with ThreadPoolExecutor(max_workers=1) as executor:
+        reference_processor = None
         if args.configuration == "passthrough":
             processor = passthrough
         else:
@@ -479,8 +530,14 @@ def main():
             sample = np.zeros((IMAGE_HEIGHT, WIDTH, 3), dtype=np.uint8)
             for _ in range(args.warmup):
                 executor.submit(processor, (sample,) * 5).result()
+            if args.reference_upstream:
+                build_reference = partial(Denoiser, args.reference_upstream, args.configuration, args.device, args.sigma)
+                reference_processor = executor.submit(build_reference).result()
+                for _ in range(args.warmup):
+                    executor.submit(reference_processor, (sample,) * 5).result()
         with suppress(KeyboardInterrupt):
-            web.run_app(create_app(args, processor, executor), host=args.host, port=args.port, ssl_context=tls)
+            web.run_app(create_app(args, processor, executor, reference_processor),
+                        host=args.host, port=args.port, ssl_context=tls)
 
 
 if __name__ == "__main__":

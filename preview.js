@@ -469,7 +469,7 @@ async function start(file = null, batch = null) {
     const answer = await response.json();
     active.id = answer.session;
     if (batch) {
-      const mode = answer.configuration === "passthrough" ? "Pass-through" : "B1";
+      const mode = answer.model_label ?? (answer.configuration === "passthrough" ? "Pass-through" : "B1");
       document.querySelector("#return-label").textContent = mode;
       batchStatus.textContent = `Run ${batch.index + 1} of ${batch.pairs * 2} · ${mode}`;
     }
@@ -520,6 +520,7 @@ replayFile.addEventListener("change", () => {
 fetch("/health").then((response) => response.json()).then((settings) => {
   standardReplayAvailable = settings.replay_available === true;
   batchControls.hidden = settings.paired_replay !== true;
+  if (settings.required_pairs) batchPairs.value = String(settings.required_pairs);
   if (!session && standardReplayAvailable) replayButton.disabled = false;
 }).catch(() => {});
 batchButton.addEventListener("click", startBatch);

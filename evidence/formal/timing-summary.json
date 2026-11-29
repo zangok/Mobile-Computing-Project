@@ -1,0 +1,89 @@
+{
+  "scope": "final repeated server timing",
+  "runs_per_model": 5,
+  "outputs_per_model": 1000,
+  "aggregation": "Median and range of the five per-run latency percentiles",
+  "models": {
+    "B1": {
+      "paired_median_reduction_fraction": 0.0,
+      "server_window_ms": {
+        "p50": {
+          "median": 59.136449999999996,
+          "min": 50.52225,
+          "max": 59.44785
+        },
+        "p95": {
+          "median": 63.9286,
+          "min": 52.2398,
+          "max": 65.0887
+        }
+      },
+      "gpu_region_ms": {
+        "p50": {
+          "median": 47.28728103637695,
+          "min": 46.87104034423828,
+          "max": 47.29395294189453
+        },
+        "p95": {
+          "median": 47.938560485839844,
+          "min": 47.054847717285156,
+          "max": 48.18841552734375
+        }
+      }
+    },
+    "n-01": {
+      "paired_median_reduction_fraction": 0.3374585386846859,
+      "server_window_ms": {
+        "p50": {
+          "median": 39.180350000000004,
+          "min": 28.8277,
+          "max": 41.45825
+        },
+        "p95": {
+          "median": 45.0037,
+          "min": 44.375,
+          "max": 48.2933
+        }
+      },
+      "gpu_region_ms": {
+        "p50": {
+          "median": 28.28339195251465,
+          "min": 25.135583877563477,
+          "max": 28.445183753967285
+        },
+        "p95": {
+          "median": 29.8874568939209,
+          "min": 29.57721519470215,
+          "max": 32.01536178588867
+        }
+      }
+    },
+    "a-01": {
+      "paired_median_reduction_fraction": 0.36264182242931375,
+      "server_window_ms": {
+        "p50": {
+          "median": 37.691100000000006,
+          "min": 36.4677,
+          "max": 39.16875
+        },
+        "p95": {
+          "median": 45.47,
+          "min": 43.3574,
+          "max": 54.8701
+        }
+      },
+      "gpu_region_ms": {
+        "p50": {
+          "median": 26.786304473876953,
+          "min": 26.721647262573242,
+          "max": 26.893312454223633
+        },
+        "p95": {
+          "median": 30.40153694152832,
+          "min": 29.085695266723633,
+          "max": 30.756864547729492
+        }
+      }
+    }
+  }
+}
