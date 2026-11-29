@@ -1,0 +1,78 @@
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..885f26a 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -158,6 +158,25 @@ class FastDVDnet(nn.Module):
+ 		for _, m in enumerate(self.modules()):
+ 			self.weight_init(m)
+ 
++	def _stage1_state(self):
++		"""Snapshot values, including writes that bypass tensor version counters.
++
++		Only temp1 is cached; temp2 is always evaluated with its current state.
++		Group by dtype/device so integer buffers are compared without conversion.
++		"""
++		groups = {}
++		metadata = []
++		for name, value in list(self.temp1.named_parameters()) + list(self.temp1.named_buffers()):
++			metadata.append((name, tuple(value.shape), value.dtype, value.device,
++						 tuple(value.stride())))
++			groups.setdefault((value.device, value.dtype), []).append(value.detach().reshape(-1))
++		for name, module in self.temp1.named_modules():
++			metadata.append((name, type(module), module.training,
++				getattr(module, 'eps', None), getattr(module, 'stride', None),
++				getattr(module, 'padding', None), getattr(module, 'dilation', None),
++				getattr(module, 'groups', None), getattr(module, 'padding_mode', None)))
++		return tuple(metadata), tuple(torch.cat(values) for values in groups.values())
++
+ 	def forward(self, x, noise_map):
+ 		'''Args:
+ 			x: Tensor, [N, num_frames*C, H, W] in the [0., 1.] range
+@@ -166,11 +185,44 @@ class FastDVDnet(nn.Module):
+ 		# Unpack inputs
+ 		(x0, x1, x2, x3, x4) = tuple(x[:, 3*m:3*m+3, :, :] for m in range(self.num_input_frames))
+ 
+-		# First stage
+-		x20 = self.temp1(x0, x1, x2, noise_map)
+-		x21 = self.temp1(x1, x2, x3, noise_map)
++		# A sliding window repeats the previous window's last two triplets.
++		# Cache only in evaluation without autograd. Keep owned input snapshots:
++		# the server overwrites its packed input storage on every call.
++		cacheable = not torch.is_grad_enabled() and all(
++			not module.training and not module._forward_hooks and not module._forward_pre_hooks
++			for module in self.temp1.modules())
++		cache = getattr(self, '_stage1_cache', None) if cacheable else None
++		self._stage1_cache = None
++		if cacheable:
++			state_key, state_values = self._stage1_state()
++			autocast = torch.is_autocast_enabled(x.device.type)
++			input_key = (tuple(x.shape), x.dtype, x.device, tuple(x.stride()),
++				tuple(noise_map.shape), noise_map.dtype, noise_map.device,
++				tuple(noise_map.stride()), autocast,
++				torch.get_autocast_dtype(x.device.type) if autocast else None)
++			reuse = (cache is not None and cache['input_key'] == input_key
++				and cache['state_key'] == state_key
++				and all(torch.equal(a, b) for a, b in zip(cache['state'], state_values))
++				and torch.equal(cache['noise'], noise_map)
++				and torch.equal(cache['frames'], x[:, :12]))
++		else:
++			reuse = False
++
++		if reuse:
++			x20, x21 = cache['outputs']
++		else:
++			x20 = self.temp1(x0, x1, x2, noise_map)
++			x21 = self.temp1(x1, x2, x3, noise_map)
+ 		x22 = self.temp1(x2, x3, x4, noise_map)
+ 
++		if cacheable:
++			self._stage1_cache = {
++				'input_key': input_key, 'state_key': state_key, 'state': state_values,
++				'frames': x[:, 3:].detach().clone(),
++				'noise': noise_map.detach().clone(),
++				'outputs': (x21.detach(), x22.detach()),
++			}
++
+ 		#Second stage
+ 		x = self.temp2(x20, x21, x22, noise_map)
+ 

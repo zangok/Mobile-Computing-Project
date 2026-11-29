@@ -1,0 +1,73 @@
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..5a8d6b3 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -158,6 +158,57 @@ class FastDVDnet(nn.Module):
+ 		for _, m in enumerate(self.modules()):
+ 			self.weight_init(m)
+ 
++	def _first_stage(self, x, frames, noise_map):
++		"""Reuse the two overlapping triplets of a consecutive inference window.
++
++		Own the input snapshots: the server overwrites its staging tensor on
++		every call. Compare values, including weights, rather than tensor IDs or
++		version counters (inference tensors need not have version counters).
++		"""
++		modules = tuple(self.temp1.modules())
++		cacheable = not torch.is_grad_enabled() and all(
++			not m.training and not m._forward_hooks and not m._forward_pre_hooks
++			for m in modules)
++		if not cacheable:
++			self._triplet_cache = None
++			return tuple(self.temp1(*frames[i:i+3], noise_map) for i in range(3))
++
++		state = tuple(self.temp1.parameters()) + tuple(self.temp1.buffers())
++		# Include configuration as well as tensor metadata. Model moves, dtype
++		# changes and state-dict loads must never reuse incompatible results.
++		key = (
++			tuple((type(m), m.extra_repr()) for m in modules),
++			tuple((t.shape, t.stride(), t.device, t.dtype) for t in state),
++			(x.shape, x.stride(), x.device, x.dtype),
++			(noise_map.shape, noise_map.stride(), noise_map.device, noise_map.dtype),
++			torch.is_inference_mode_enabled(),
++			torch.is_autocast_enabled(x.device.type),
++			torch.get_autocast_dtype(x.device.type),
++		)
++		# One packed comparison per dtype/device avoids synchronizing once per
++		# parameter. Preserve each dtype, including integer BN counters, exactly.
++		groups = {}
++		for tensor in state:
++			groups.setdefault((tensor.device, tensor.dtype), []).append(
++				tensor.detach().reshape(-1))
++		snapshots = tuple(torch.cat(group) for group in groups.values())
++		cache = getattr(self, '_triplet_cache', None)
++		self._triplet_cache = None
++		x0, x1, x2, x3, x4 = frames
++		if (cache is not None and cache[0] == key
++			and all(torch.equal(a, b) for a, b in zip(snapshots, cache[1]))
++			and torch.equal(noise_map, cache[3])
++			and torch.equal(x[:, :12], cache[2])):
++			x20, x21 = cache[4]
++		else:
++			x20 = self.temp1(x0, x1, x2, noise_map)
++			x21 = self.temp1(x1, x2, x3, noise_map)
++		x22 = self.temp1(x2, x3, x4, noise_map)
++		# Only one previous window is retained; no outputs escape to callers.
++		self._triplet_cache = (
++			key, snapshots, x[:, 3:].clone(), noise_map.clone(), (x21, x22))
++		return x20, x21, x22
++
+ 	def forward(self, x, noise_map):
+ 		'''Args:
+ 			x: Tensor, [N, num_frames*C, H, W] in the [0., 1.] range
+@@ -167,9 +218,7 @@ class FastDVDnet(nn.Module):
+ 		(x0, x1, x2, x3, x4) = tuple(x[:, 3*m:3*m+3, :, :] for m in range(self.num_input_frames))
+ 
+ 		# First stage
+-		x20 = self.temp1(x0, x1, x2, noise_map)
+-		x21 = self.temp1(x1, x2, x3, noise_map)
+-		x22 = self.temp1(x2, x3, x4, noise_map)
++		x20, x21, x22 = self._first_stage(x, (x0, x1, x2, x3, x4), noise_map)
+ 
+ 		#Second stage
+ 		x = self.temp2(x20, x21, x22, noise_map)

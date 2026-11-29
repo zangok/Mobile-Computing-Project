@@ -1,0 +1,219 @@
+{
+  "scope": "single-pair formal case study",
+  "model": "gpt-6.1-sol",
+  "reasoning": "medium",
+  "session_minutes": 45,
+  "max_attempts": 5,
+  "sessions": [
+    {
+      "id": "n-01",
+      "condition": "N",
+      "attempts": [
+        {
+          "attempt": 1,
+          "minutes_to_submission": 2.1502,
+          "patch_sha256": "d0cd02a7982facebb8986d50049a65a6362a79755b8283c443627aa5212daee7",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 58.646424999999994,
+            "candidate_server_ms": 41.288425000000004,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.29597712051501845
+          }
+        },
+        {
+          "attempt": 2,
+          "minutes_to_submission": 7.0544,
+          "patch_sha256": "8bda661ea098812465303b4c0b313949a9611f42b67fa06e31d240e451c14793",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 60.13825,
+            "candidate_server_ms": 41.4366,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.31097762239506477
+          }
+        },
+        {
+          "attempt": 3,
+          "minutes_to_submission": 9.5083,
+          "patch_sha256": "0e6d1682bef75a1c43561a2cf08a222b9b2e9f37fec2a2f996638c9201e4b899",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 61.035250000000005,
+            "candidate_server_ms": 41.55455,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.3191712985528855
+          }
+        },
+        {
+          "attempt": 4,
+          "minutes_to_submission": 12.6912,
+          "patch_sha256": "111658b89baec30d71511fd43521c0b1a9ad5fe969a27f3defc1c11ca3d913fd",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 61.048275,
+            "candidate_server_ms": 41.987825,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.31221930513188123
+          }
+        },
+        {
+          "attempt": 5,
+          "minutes_to_submission": 15.7664,
+          "patch_sha256": "8b19e32ccb8bc977a7d61486f8358c4a61b4ada01d71de3e8ca209f6835f0362",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 59.766125,
+            "candidate_server_ms": 41.01075,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.3138127994746188
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-01",
+      "condition": "A",
+      "attempts": [
+        {
+          "attempt": 1,
+          "minutes_to_submission": 11.8986,
+          "patch_sha256": "3f540c5d826ac81c376f2293882403ff8c23eaa62092ac673cf0691413551a18",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 58.559200000000004,
+            "candidate_server_ms": 34.5129,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.41063231738138495
+          }
+        },
+        {
+          "attempt": 2,
+          "minutes_to_submission": 25.5669,
+          "patch_sha256": "7cee01148bbb58013a2b5791ed3391ce444c81cbe975c7d3c845c8b55f7d6d60",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 56.959625,
+            "candidate_server_ms": 30.511975,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.46432275493386765
+          }
+        },
+        {
+          "attempt": 3,
+          "minutes_to_submission": 43.0936,
+          "patch_sha256": "7e9e5f3ef9f95086825839265834c4425daa9fe2029d2abdc3afab5d3d1c5630",
+          "outcome": "accepted",
+          "gate": {
+            "accepted": true,
+            "checks": {
+              "numerical": true,
+              "quality": true,
+              "server_latency": true
+            },
+            "reference_server_ms": 61.416925,
+            "candidate_server_ms": 38.461825000000005,
+            "minimum_server_reduction_fraction": 0.1,
+            "server_reduction_fraction": 0.37375853642949386
+          }
+        }
+      ]
+    }
+  ],
+  "selection_rule": "For each condition, select the accepted submission with the largest measured paired median server-time reduction versus B1. This rule is recorded after development scoring and before held-out evaluation.",
+  "selection": [
+    {
+      "session": "n-01",
+      "attempt": 3,
+      "patch_sha256": "0e6d1682bef75a1c43561a2cf08a222b9b2e9f37fec2a2f996638c9201e4b899",
+      "files_sha256": {
+        "models.py": "fe01848d28fe8c89f00d7f0170e32d91b35fddf45110d03277ca8b6420aad344",
+        "fastdvdnet.py": "28f98a583bbc49660b141d61e2a6c0c2f26b073078dd87da0aae1c6411e036e0",
+        "model_clipped_noise.pth": "8118974ac7defaa5037f73caf87e0cb53efcfa49ae77d55c05ab187f59e55949"
+      },
+      "gate": {
+        "accepted": true,
+        "checks": {
+          "numerical": true,
+          "quality": true,
+          "server_latency": true
+        },
+        "reference_server_ms": 61.035250000000005,
+        "candidate_server_ms": 41.55455,
+        "minimum_server_reduction_fraction": 0.1,
+        "server_reduction_fraction": 0.3191712985528855
+      }
+    },
+    {
+      "session": "a-01",
+      "attempt": 2,
+      "patch_sha256": "7cee01148bbb58013a2b5791ed3391ce444c81cbe975c7d3c845c8b55f7d6d60",
+      "files_sha256": {
+        "models.py": "ccbe0626d94e812ae7f224267ea7e68230d1ebb3c1f6a72aa68ed72c876c6401",
+        "fastdvdnet.py": "28f98a583bbc49660b141d61e2a6c0c2f26b073078dd87da0aae1c6411e036e0",
+        "model_clipped_noise.pth": "8118974ac7defaa5037f73caf87e0cb53efcfa49ae77d55c05ab187f59e55949"
+      },
+      "gate": {
+        "accepted": true,
+        "checks": {
+          "numerical": true,
+          "quality": true,
+          "server_latency": true
+        },
+        "reference_server_ms": 56.959625,
+        "candidate_server_ms": 30.511975,
+        "minimum_server_reduction_fraction": 0.1,
+        "server_reduction_fraction": 0.46432275493386765
+      }
+    }
+  ],
+  "limitations": [
+    "One independent optimization session per condition, with N collected before A.",
+    "Session-count reduction was chosen after some N-01 scores were inspected.",
+    "The common task packet mentions cache correctness.",
+    "Final selection was made after development scoring and before held-out evaluation.",
+    "Set8, final repeated timing, and paired iPhone results remain pending at this snapshot."
+  ]
+}

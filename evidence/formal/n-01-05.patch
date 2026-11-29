@@ -1,0 +1,84 @@
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..655b1f8 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -158,6 +158,26 @@ class FastDVDnet(nn.Module):
+ 		for _, m in enumerate(self.modules()):
+ 			self.weight_init(m)
+ 
++	@staticmethod
++	def _tensor_layout(tensor):
++		return (tuple(tensor.shape), tuple(tensor.stride()), tensor.dtype, tensor.device)
++
++	def _stage1_state(self):
++		"""Snapshot actual values, including writes that bypass version counters.
++
++		Packing by device/dtype keeps the exact state comparison to a small
++		number of synchronizations rather than one per parameter or BN buffer.
++		These tensors are private cache data, not registered model state.
++		"""
++		metadata = []
++		groups = {}
++		for name, tensor in self.temp1.state_dict(keep_vars=True).items():
++			metadata.append((name, id(tensor), self._tensor_layout(tensor)))
++			key = (tensor.device, tensor.dtype)
++			groups.setdefault(key, []).append(tensor.detach().reshape(-1))
++		packed = tuple(torch.cat(tensors) for tensors in groups.values())
++		return tuple(metadata), packed
++
+ 	def forward(self, x, noise_map):
+ 		'''Args:
+ 			x: Tensor, [N, num_frames*C, H, W] in the [0., 1.] range
+@@ -166,10 +186,49 @@ class FastDVDnet(nn.Module):
+ 		# Unpack inputs
+ 		(x0, x1, x2, x3, x4) = tuple(x[:, 3*m:3*m+3, :, :] for m in range(self.num_input_frames))
+ 
+-		# First stage
+-		x20 = self.temp1(x0, x1, x2, noise_map)
+-		x21 = self.temp1(x1, x2, x3, noise_map)
++		# Only inference can reuse activations. Training and autograd retain
++		# the original three independent calls and never populate the cache.
++		modules = tuple(self.temp1.modules())
++		cacheable = (
++			not self.training and not torch.is_grad_enabled()
++			and not torch.is_autocast_enabled(x.device.type)
++			and all(not m.training and not m._forward_hooks
++				and not m._forward_pre_hooks for m in modules)
++		)
++		cache = getattr(self, '_stage1_cache', None) if cacheable else None
++		key = state = None
++		if cacheable:
++			metadata, state = self._stage1_state()
++			# Include non-tensor settings which affect first-stage arithmetic.
++			settings = tuple((id(m), getattr(m, 'eps', None),
++				getattr(m, 'stride', None), getattr(m, 'padding', None),
++				getattr(m, 'dilation', None), getattr(m, 'groups', None),
++				getattr(m, 'padding_mode', None),
++				getattr(m, 'track_running_stats', None)) for m in modules)
++			key = (self._tensor_layout(x), self._tensor_layout(noise_map),
++				metadata, settings, torch.is_inference_mode_enabled())
++			if cache is not None:
++				old_key, old_state, old_frames, old_noise, _, _ = cache
++				if (key != old_key
++					or not all(torch.equal(a, b) for a, b in zip(state, old_state))
++					or not torch.equal(noise_map, old_noise)
++					or not torch.equal(x[:, :12], old_frames)):
++					cache = None
++
++		# The preceding window's second and third triplets become this
++		# window's first and second triplets. Compare content, never pointers:
++		# fp16-reuse overwrites the same input storage on every server call.
++		if cache is None:
++			x20 = self.temp1(x0, x1, x2, noise_map)
++			x21 = self.temp1(x1, x2, x3, noise_map)
++		else:
++			x20, x21 = cache[-2:]
+ 		x22 = self.temp1(x2, x3, x4, noise_map)
++		if cacheable:
++			self._stage1_cache = (key, state, x[:, 3:].clone(),
++				noise_map.clone(), x21, x22)
++		else:
++			self._stage1_cache = None
+ 
+ 		#Second stage
+ 		x = self.temp2(x20, x21, x22, noise_map)

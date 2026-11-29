@@ -48,3 +48,11 @@ The paper should describe an exploratory single-pair case study. Five proposals 
 ### Methods wording for the report
 
 The initial design specified three independent 45-minute optimization sessions per condition, with at most five candidate submissions per session. Owing to the runtime of full candidate scoring, we reduced the comparison to one session per condition. This change was made after collecting N-01 and inspecting some of its candidate scores, before collecting A-01. We retained the same workload, B1 reference, edit scope, model and reasoning settings, session budgets, correctness and quality thresholds, and paired timing procedure. We report the resulting comparison as an exploratory single-pair case study. Repeated timings assess runtime variation for the tested implementations, while variation across independent optimization sessions remains unmeasured.
+
+## Completed formal development scoring and final selection
+
+N-01 produced five accepted submissions, and A-01 produced three accepted submissions. All eight passed numerical and DAVIS quality checks. All N proposals converged on guarded reuse of overlapping first-stage denoising results. The common task packet mentioned cache correctness, which may have encouraged convergence.
+
+After development scoring and before held-out evaluation, select the accepted candidate with the largest paired median server-time reduction versus B1 in each condition. This rule selects N-01 attempt 3, with 61.03 ms B1 and 41.55 ms candidate medians, a 31.92% reduction, and A-01 attempt 2, with 56.96 ms B1 and 30.51 ms candidate medians, a 46.43% reduction. A-01 attempt 3 was slower than attempt 2. Selection is based on the measured paired reduction, and the selected N candidate differs from the candidate with the smallest absolute median across separate timing blocks.
+
+Freeze the selected sources and digests in `runs/final-selection/selection.json`. Run `final_quality.ps1` to evaluate B1 and both selected candidates on the pinned Set8 clips with final seeds 0, 1, and 2 and at most 85 frames per clip. Keep the selected candidates fixed when inspecting held-out results. Final repeated timing and paired iPhone replay follow the selection and quality evaluation.

@@ -1,0 +1,110 @@
+diff --git a/candidate-model/fastdvdnet.py b/candidate-model/fastdvdnet.py
+index a865bd5..aa574f0 100644
+--- a/candidate-model/fastdvdnet.py
++++ b/candidate-model/fastdvdnet.py
+@@ -19,8 +19,9 @@ def temp_denoise(model, noisyframe, sigma_noise):
+ 	if expanded_w:
+ 		expanded_w = 4-expanded_w
+ 	padexp = (0, expanded_w, 0, expanded_h)
+-	noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
+-	sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
++	if expanded_h or expanded_w:
++		noisyframe = F.pad(input=noisyframe, pad=padexp, mode='reflect')
++		sigma_noise = F.pad(input=sigma_noise, pad=padexp, mode='reflect')
+ 
+ 	# denoise
+ 	out = torch.clamp(model(noisyframe, sigma_noise), 0., 1.)
+diff --git a/candidate-model/models.py b/candidate-model/models.py
+index f990e03..e164eb2 100644
+--- a/candidate-model/models.py
++++ b/candidate-model/models.py
+@@ -146,6 +146,8 @@ class FastDVDnet(nn.Module):
+ 		# Define models of each denoising stage
+ 		self.temp1 = DenBlock(num_input_frames=3)
+ 		self.temp2 = DenBlock(num_input_frames=3)
++		# Only the two overlapping first-stage results are retained.
++		self._stage1_cache = None
+ 		# Init weights
+ 		self.reset_params()
+ 
+@@ -158,6 +160,37 @@ class FastDVDnet(nn.Module):
+ 		for _, m in enumerate(self.modules()):
+ 			self.weight_init(m)
+ 
++	def _stage1_signature(self, x, noise_map):
++		"""Snapshot actual state bytes, including edits through tensor.data.
++
++		Version counters and input storage addresses are insufficient here:
++		the server overwrites its input buffer, and inference tensors need not
++		have a version counter. Pack state into one tensor for one equality
++		check rather than synchronizing the GPU separately for each weight.
++		"""
++		state = self.temp1.state_dict()
++		metadata = tuple((name, value.shape, value.stride(), value.dtype,
++			value.device) for name, value in state.items())
++		pieces = []
++		for value in state.values():
++			# Flatten channels-last convolution weights in physical order.
++			if value.ndim == 4 and value.is_contiguous(memory_format=torch.channels_last):
++				value = value.permute(0, 2, 3, 1)
++			pieces.append(value.reshape(-1).view(torch.uint8))
++		state_bytes = torch.cat(pieces)
++		key = (
++			x.shape, x.stride(), x.dtype, x.device,
++			noise_map.shape, noise_map.stride(), noise_map.dtype, noise_map.device,
++			metadata,
++			tuple((type(m), m.extra_repr()) for m in self.temp1.modules()),
++			torch.is_autocast_enabled('cuda'), torch.get_autocast_dtype('cuda'),
++			torch.is_autocast_enabled('cpu'), torch.get_autocast_dtype('cpu'),
++			torch.backends.cudnn.enabled, torch.backends.cudnn.allow_tf32,
++			torch.backends.cudnn.deterministic,
++			torch.backends.cuda.matmul.allow_tf32,
++		)
++		return key, state_bytes
++
+ 	def forward(self, x, noise_map):
+ 		'''Args:
+ 			x: Tensor, [N, num_frames*C, H, W] in the [0., 1.] range
+@@ -166,12 +199,37 @@ class FastDVDnet(nn.Module):
+ 		# Unpack inputs
+ 		(x0, x1, x2, x3, x4) = tuple(x[:, 3*m:3*m+3, :, :] for m in range(self.num_input_frames))
+ 
+-		# First stage
+-		x20 = self.temp1(x0, x1, x2, noise_map)
+-		x21 = self.temp1(x1, x2, x3, noise_map)
++		# In evaluation, adjacent windows share two *identical* triplets.
++		# Check their contents, not pointers, because B1 reuses its buffers.
++		cache = self._stage1_cache
++		self._stage1_cache = None
++		cacheable = not torch.is_grad_enabled() and not any(
++			m.training for m in self.modules())
++		if cacheable:
++			key, state_bytes = self._stage1_signature(x, noise_map)
++			reuse = (cache is not None and cache['key'] == key
++				and torch.equal(cache['frames'], x[:, :12])
++				and torch.equal(cache['noise'], noise_map)
++				and torch.equal(cache['state'], state_bytes))
++		else:
++			reuse = False
++
++		if reuse:
++			x20, x21 = cache['outputs']
++		else:
++			x20 = self.temp1(x0, x1, x2, noise_map)
++			x21 = self.temp1(x1, x2, x3, noise_map)
+ 		x22 = self.temp1(x2, x3, x4, noise_map)
+ 
+ 		#Second stage
+-		x = self.temp2(x20, x21, x22, noise_map)
++		out = self.temp2(x20, x21, x22, noise_map)
+ 
+-		return x
++		if cacheable:
++			self._stage1_cache = {
++				'key': key, 'state': state_bytes,
++				'frames': x[:, 3:].detach().clone(),
++				'noise': noise_map.detach().clone(),
++				'outputs': (x21, x22),
++			}
++
++		return out
