@@ -3,5 +3,5 @@
 b1-manifest.json -text whitespace=blank-at-eof,blank-at-eol,space-before-tab,cr-at-eol
 development-clips.json -text whitespace=blank-at-eof,blank-at-eol,space-before-tab,cr-at-eol
 # Patch digests refer to the original saved bytes, including CRLF source lines.
-evidence/pilots/*.patch -text
-evidence/formal/*.patch -text
+evidence/pilots/*.patch -text -whitespace
+evidence/formal/*.patch -text -whitespace
