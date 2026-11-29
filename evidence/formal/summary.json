@@ -214,6 +214,32 @@
     "Session-count reduction was chosen after some N-01 scores were inspected.",
     "The common task packet mentions cache correctness.",
     "Final selection was made after development scoring and before held-out evaluation.",
-    "Set8, final repeated timing, and paired iPhone results remain pending at this snapshot."
-  ]
+    "Final repeated timing and paired iPhone results remain pending."
+  ],
+  "held_out_quality": {
+    "B1": {
+      "passed": true,
+      "cases": 24,
+      "scored_windows": 4185,
+      "mean_psnr_loss_db": -0.00015060449859956768,
+      "mean_ssim_loss": 1.3450140866941296e-05,
+      "report": "set8-B1.json"
+    },
+    "n-01": {
+      "passed": true,
+      "cases": 24,
+      "scored_windows": 4185,
+      "mean_psnr_loss_db": -0.0001518512193919482,
+      "mean_ssim_loss": 1.34349157535583e-05,
+      "report": "set8-n-01.json"
+    },
+    "a-01": {
+      "passed": true,
+      "cases": 24,
+      "scored_windows": 4185,
+      "mean_psnr_loss_db": -0.00015194072228637742,
+      "mean_ssim_loss": 1.3436553875182758e-05,
+      "report": "set8-a-01.json"
+    }
+  }
 }
