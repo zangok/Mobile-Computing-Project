@@ -1,0 +1,12 @@
+{
+  "accepted": true,
+  "checks": {
+    "numerical": true,
+    "quality": true,
+    "server_latency": true
+  },
+  "reference_server_ms": 52.009775000000005,
+  "candidate_server_ms": 29.147174999999997,
+  "minimum_server_reduction_fraction": 0.1,
+  "server_reduction_fraction": 0.43958275151161497
+}

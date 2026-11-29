@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "started": 1795978753.6304886,
+  "source_hashes": {
+    "models.py": "98d4519efddb191bf92f3f12de937674c16480b68a57e185f1bf09a2f65a3190",
+    "fastdvdnet.py": "1a2d3d7ccbf7c440aee2c912549cfe6c1edceca9446946c806ac76872c47f85d",
+    "model_clipped_noise.pth": "8118974ac7defaa5037f73caf87e0cb53efcfa49ae77d55c05ab187f59e55949"
+  },
+  "assessment_script_sha256": "2ae53d49e6313933d397da09f558501d25b0a1ca26a1e413945a0ea01aac0b85",
+  "set8_manifest_sha256": "68c034f047e6e18c5127164b0014f662d353d84044545d4ab5743e0678130e1a",
+  "set8_entrypoint_sha256": "9dc55e1f5052da99b6e5d252870c828ec70e39db069e945943781b208d94184e",
+  "scope": "reused Set8 assessment set; no agent feedback or reselection",
+  "finished": 1795979395.4222069,
+  "original_report_sha256": "74759a361a9c2b80076d3625dbb238222968f66defe0304dc08144d7944e1fda",
+  "public_report_sha256": "470a00eb2abd3f681193601465d03949863d6433a4b89a9c69bfe31b51b0631a",
+  "redaction": "Machine-specific clip paths replaced by sequence names."
+}

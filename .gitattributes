@@ -5,3 +5,4 @@ development-clips.json -text whitespace=blank-at-eof,blank-at-eol,space-before-t
 # Patch digests refer to the original saved bytes, including CRLF source lines.
 evidence/pilots/*.patch -text -whitespace
 evidence/formal/*.patch -text -whitespace
+evidence/validation-policy/*.patch -text -whitespace

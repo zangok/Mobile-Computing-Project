@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "window-0",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "window-1",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "window-2",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "window-4",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "window-5",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "same-buffer-content-change",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "noise-change",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    },
+    {
+      "case": "first-stage-weight-change",
+      "passed": true,
+      "max_absolute_error": 0.00048828125,
+      "values_outside_tolerance": 0,
+      "inputs_unchanged": true
+    }
+  ],
+  "scope": "quick synthetic numerical screen, not full reconstruction quality"
+}
