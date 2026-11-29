@@ -4,6 +4,8 @@ The completed [final report](REPORT.md) and [Word document](report/Profiling_Gui
 
 The [formal evidence bundle](evidence/formal/README.md) contains all eight submissions, held-out quality reports, fifteen final timing runs, and twenty de-identified phone scores. Figures and the editable Word artifact can be rebuilt from the committed evidence with `scripts/build_report.py` using the document workspace's bundled Python with python-docx, ReportLab, pdf2image, and Poppler on PATH. Building the report does not rerun experiments.
 
+The separate [validation scheduling follow-up](VALIDATION_STUDY.md) compares frequent full development quality checks with staged quality feedback. It uses fresh sessions, automatic turns, the same total time allowance, protected controller measurements, and a bounded repair phase. Its ledger and results live under `runs/validation-study/`. The original experiment and published report remain preserved.
+
 The [B1 evidence bundle](evidence/b1/README.md) contains the five offline reference runs, development quality results, and the iPhone repeatability pilot. Start independent Codex branches from the `b1-baseline` Git tag. The [experiment run sheet](EXPERIMENT.md) defines the acceptance rules and branch workflow.
 
 This course project studies whether Codex can use profiling and repeated validation to improve the performance of a fixed FastDVDnet video-denoising application on an RTX laptop. The implemented application receives iPhone video over WebRTC and returns a denoised preview. The sections below preserve the setup and development procedures, including the earlier feasibility measurements.
