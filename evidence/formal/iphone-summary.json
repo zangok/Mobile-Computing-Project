@@ -1,0 +1,1831 @@
+{
+  "scope": "final paired iPhone replay in the single-pair optimization case study",
+  "device": {
+    "model": "iPhone 11",
+    "ios_version": "27.0.1",
+    "source": "user reported"
+  },
+  "conditions": {
+    "safari_foreground": true,
+    "low_power_mode": false,
+    "source": "user reported",
+    "codec": "VP8",
+    "input_fps": 30,
+    "output_fps": 30,
+    "warmup_seconds": 10,
+    "scored_seconds": 60,
+    "pairs_per_comparison": 5,
+    "comparison_order": [
+      "n-01",
+      "a-01"
+    ]
+  },
+  "replay_sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77",
+  "deployment_targets": {
+    "minimum_delivery_percent": 97,
+    "maximum_p95_ms": 200
+  },
+  "comparisons": [
+    {
+      "candidate": "n-01",
+      "saved_replays": 10,
+      "pairs": 5,
+      "trials": [
+        {
+          "trial": 1,
+          "pair": 1,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 38,
+              "displayed_fps": 1.2666666666666666,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 4.222222222222222,
+              "input_delivery_percent": 4.222222222222222,
+              "preview_delay_ms": {
+                "p50": 521.0,
+                "p95": 11777
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1800,
+              "submitted_fps": 30.0,
+              "eligible_frames": 1800,
+              "displayed_frames": 367,
+              "displayed_fps": 6.116666666666666,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 20.38888888888889,
+              "input_delivery_percent": 20.38888888888889,
+              "preview_delay_ms": {
+                "p50": 263,
+                "p95": 5696
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 428,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 1607,
+              "bad_tag": 278,
+              "bad_geometry": 0,
+              "missing_input_ids": 921,
+              "processed": 445,
+              "sent_to_encoder": 445,
+              "processing_errors": 0,
+              "pending_replaced": 609,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 444,
+            "consecutive_processed_windows": 100,
+            "server_rtp": {
+              "outbound_rtp_bytes": 6279197,
+              "outbound_rtp_packets": 5043,
+              "inbound_rtp_packets": 3926,
+              "inbound_rtp_packets_lost": 13
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 2,
+          "pair": 1,
+          "mode": "n-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 0,
+              "displayed_fps": 0.0,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.0,
+              "input_delivery_percent": 0.0,
+              "preview_delay_ms": null
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1800,
+              "submitted_fps": 30.0,
+              "eligible_frames": 1800,
+              "displayed_frames": 6,
+              "displayed_fps": 0.1,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.3333333333333333,
+              "input_delivery_percent": 0.3333333333333333,
+              "preview_delay_ms": {
+                "p50": 10598.5,
+                "p95": 17100
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 38,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 482,
+              "bad_tag": 138,
+              "bad_geometry": 0,
+              "missing_input_ids": 1877,
+              "processed": 43,
+              "sent_to_encoder": 43,
+              "processing_errors": 0,
+              "pending_replaced": 100,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 42,
+            "consecutive_processed_windows": 3,
+            "server_rtp": {
+              "outbound_rtp_bytes": 578087,
+              "outbound_rtp_packets": 464,
+              "inbound_rtp_packets": 1651,
+              "inbound_rtp_packets_lost": 10
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 3,
+          "pair": 2,
+          "mode": "n-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 0,
+              "displayed_fps": 0.0,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.0,
+              "input_delivery_percent": 0.0,
+              "preview_delay_ms": null
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1799,
+              "submitted_fps": 29.983333333333334,
+              "eligible_frames": 1799,
+              "displayed_frames": 9,
+              "displayed_fps": 0.15,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.500277932184547,
+              "input_delivery_percent": 0.500277932184547,
+              "preview_delay_ms": {
+                "p50": 4332,
+                "p95": 4644
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2245,
+            "displayed": 14,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 6,
+            "server": {
+              "received": 289,
+              "bad_tag": 55,
+              "bad_geometry": 0,
+              "missing_input_ids": 1302,
+              "processed": 16,
+              "sent_to_encoder": 16,
+              "processing_errors": 0,
+              "pending_replaced": 23,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 15,
+            "consecutive_processed_windows": 7,
+            "server_rtp": {
+              "outbound_rtp_bytes": 79087,
+              "outbound_rtp_packets": 70,
+              "inbound_rtp_packets": 1487,
+              "inbound_rtp_packets_lost": 9
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 4,
+          "pair": 2,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 32,
+              "displayed_fps": 1.0666666666666667,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 3.551609322974473,
+              "input_delivery_percent": 3.551609322974473,
+              "preview_delay_ms": {
+                "p50": 10263.5,
+                "p95": 10648
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 115,
+              "displayed_fps": 1.9166666666666667,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 6.385341476957246,
+              "input_delivery_percent": 6.385341476957246,
+              "preview_delay_ms": {
+                "p50": 1308,
+                "p95": 10518
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 152,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 1001,
+              "bad_tag": 86,
+              "bad_geometry": 0,
+              "missing_input_ids": 1329,
+              "processed": 181,
+              "sent_to_encoder": 181,
+              "processing_errors": 0,
+              "pending_replaced": 264,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 180,
+            "consecutive_processed_windows": 24,
+            "server_rtp": {
+              "outbound_rtp_bytes": 1029997,
+              "outbound_rtp_packets": 883,
+              "inbound_rtp_packets": 2074,
+              "inbound_rtp_packets_lost": 1
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 5,
+          "pair": 3,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 0,
+              "displayed_fps": 0.0,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.0,
+              "input_delivery_percent": 0.0,
+              "preview_delay_ms": null
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 35,
+              "displayed_fps": 0.5833333333333334,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 1.943364797334814,
+              "input_delivery_percent": 1.943364797334814,
+              "preview_delay_ms": {
+                "p50": 2946,
+                "p95": 4582
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 86,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 818,
+              "bad_tag": 401,
+              "bad_geometry": 0,
+              "missing_input_ids": 1833,
+              "processed": 110,
+              "sent_to_encoder": 110,
+              "processing_errors": 0,
+              "pending_replaced": 196,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 109,
+            "consecutive_processed_windows": 17,
+            "server_rtp": {
+              "outbound_rtp_bytes": 989244,
+              "outbound_rtp_packets": 817,
+              "inbound_rtp_packets": 1838,
+              "inbound_rtp_packets_lost": 9
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 6,
+          "pair": 3,
+          "mode": "n-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 179,
+              "displayed_fps": 5.966666666666667,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 19.866814650388456,
+              "input_delivery_percent": 19.866814650388456,
+              "preview_delay_ms": {
+                "p50": 346,
+                "p95": 422
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 319,
+              "displayed_fps": 5.316666666666666,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 17.712382009994446,
+              "input_delivery_percent": 17.712382009994446,
+              "preview_delay_ms": {
+                "p50": 320,
+                "p95": 615
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 391,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 1673,
+              "bad_tag": 250,
+              "bad_geometry": 0,
+              "missing_input_ids": 827,
+              "processed": 506,
+              "sent_to_encoder": 506,
+              "processing_errors": 0,
+              "pending_replaced": 698,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 505,
+            "consecutive_processed_windows": 62,
+            "server_rtp": {
+              "outbound_rtp_bytes": 5375872,
+              "outbound_rtp_packets": 4393,
+              "inbound_rtp_packets": 3506,
+              "inbound_rtp_packets_lost": 3
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 7,
+          "pair": 4,
+          "mode": "n-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 0,
+              "displayed_fps": 0.0,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.0,
+              "input_delivery_percent": 0.0,
+              "preview_delay_ms": null
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1799,
+              "submitted_fps": 29.983333333333334,
+              "eligible_frames": 1799,
+              "displayed_frames": 0,
+              "displayed_fps": 0.0,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.0,
+              "input_delivery_percent": 0.0,
+              "preview_delay_ms": null
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2250,
+            "displayed": 5,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 108,
+              "bad_tag": 56,
+              "bad_geometry": 0,
+              "missing_input_ids": 1767,
+              "processed": 5,
+              "sent_to_encoder": 5,
+              "processing_errors": 0,
+              "pending_replaced": 5,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 4,
+            "consecutive_processed_windows": 2,
+            "server_rtp": {
+              "outbound_rtp_bytes": 61246,
+              "outbound_rtp_packets": 50,
+              "inbound_rtp_packets": 1245,
+              "inbound_rtp_packets_lost": 65
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": false,
+            "p95_met": null
+          }
+        },
+        {
+          "trial": 8,
+          "pair": 4,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 45,
+              "displayed_fps": 1.5,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 5.0,
+              "input_delivery_percent": 5.0,
+              "preview_delay_ms": {
+                "p50": 318,
+                "p95": 767
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1793,
+              "submitted_fps": 29.883333333333333,
+              "eligible_frames": 1793,
+              "displayed_frames": 89,
+              "displayed_fps": 1.4833333333333334,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 4.963747908533184,
+              "input_delivery_percent": 4.963747908533184,
+              "preview_delay_ms": {
+                "p50": 329,
+                "p95": 11332
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2245,
+            "displayed": 90,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 6,
+            "server": {
+              "received": 825,
+              "bad_tag": 251,
+              "bad_geometry": 0,
+              "missing_input_ids": 1238,
+              "processed": 97,
+              "sent_to_encoder": 97,
+              "processing_errors": 0,
+              "pending_replaced": 129,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 96,
+            "consecutive_processed_windows": 22,
+            "server_rtp": {
+              "outbound_rtp_bytes": 491335,
+              "outbound_rtp_packets": 428,
+              "inbound_rtp_packets": 2189,
+              "inbound_rtp_packets_lost": 33
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 9,
+          "pair": 5,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 3,
+              "displayed_fps": 0.1,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.3333333333333333,
+              "input_delivery_percent": 0.3333333333333333,
+              "preview_delay_ms": {
+                "p50": 13147,
+                "p95": 13201
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1800,
+              "submitted_fps": 30.0,
+              "eligible_frames": 1800,
+              "displayed_frames": 13,
+              "displayed_fps": 0.21666666666666667,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.7222222222222222,
+              "input_delivery_percent": 0.7222222222222222,
+              "preview_delay_ms": {
+                "p50": 10066,
+                "p95": 13201
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 18,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 561,
+              "bad_tag": 204,
+              "bad_geometry": 0,
+              "missing_input_ids": 1403,
+              "processed": 23,
+              "sent_to_encoder": 23,
+              "processing_errors": 0,
+              "pending_replaced": 38,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 22,
+            "consecutive_processed_windows": 7,
+            "server_rtp": {
+              "outbound_rtp_bytes": 315435,
+              "outbound_rtp_packets": 254,
+              "inbound_rtp_packets": 1752,
+              "inbound_rtp_packets_lost": 38
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 10,
+          "pair": 5,
+          "mode": "n-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 0,
+              "displayed_fps": 0.0,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.0,
+              "input_delivery_percent": 0.0,
+              "preview_delay_ms": null
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1800,
+              "submitted_fps": 30.0,
+              "eligible_frames": 1800,
+              "displayed_frames": 60,
+              "displayed_fps": 1.0,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 3.3333333333333335,
+              "input_delivery_percent": 3.3333333333333335,
+              "preview_delay_ms": {
+                "p50": 1042.0,
+                "p95": 11264
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2249,
+            "displayed": 84,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 2,
+            "server": {
+              "received": 651,
+              "bad_tag": 125,
+              "bad_geometry": 0,
+              "missing_input_ids": 1713,
+              "processed": 91,
+              "sent_to_encoder": 91,
+              "processing_errors": 0,
+              "pending_replaced": 145,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 90,
+            "consecutive_processed_windows": 19,
+            "server_rtp": {
+              "outbound_rtp_bytes": 1304662,
+              "outbound_rtp_packets": 1049,
+              "inbound_rtp_packets": 1795,
+              "inbound_rtp_packets_lost": 12
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        }
+      ],
+      "aggregate_60_seconds": [
+        {
+          "mode": "b1",
+          "scored_seconds": 60,
+          "runs": 5,
+          "delivery_percent": {
+            "min": 0.7222222222222222,
+            "median": 4.963747908533184,
+            "max": 20.38888888888889,
+            "runs": 5
+          },
+          "preview_p95_ms": {
+            "min": 4582,
+            "median": 10518,
+            "max": 13201,
+            "runs": 5
+          }
+        },
+        {
+          "mode": "n-01",
+          "scored_seconds": 60,
+          "runs": 5,
+          "delivery_percent": {
+            "min": 0.0,
+            "median": 0.500277932184547,
+            "max": 17.712382009994446,
+            "runs": 5
+          },
+          "preview_p95_ms": {
+            "min": 615,
+            "median": 7954.0,
+            "max": 17100,
+            "runs": 4
+          }
+        }
+      ],
+      "paired_changes": [
+        {
+          "pair": 1,
+          "delivery_delta_percentage_points": -20.055555555555557,
+          "p95_delta_ms": 11404
+        },
+        {
+          "pair": 2,
+          "delivery_delta_percentage_points": -5.885063544772699,
+          "p95_delta_ms": -5874
+        },
+        {
+          "pair": 3,
+          "delivery_delta_percentage_points": 15.769017212659632,
+          "p95_delta_ms": -3967
+        },
+        {
+          "pair": 4,
+          "delivery_delta_percentage_points": -4.963747908533184,
+          "p95_delta_ms": null
+        },
+        {
+          "pair": 5,
+          "delivery_delta_percentage_points": 2.611111111111111,
+          "p95_delta_ms": -1937
+        }
+      ],
+      "median_paired_delivery_delta_percentage_points": -4.963747908533184,
+      "median_available_paired_p95_delta_ms": -2952.0,
+      "pairs_with_measurable_p95": 4,
+      "pairs_with_higher_candidate_delivery": 2,
+      "pairs_with_lower_candidate_p95": 3
+    },
+    {
+      "candidate": "a-01",
+      "saved_replays": 10,
+      "pairs": 5,
+      "trials": [
+        {
+          "trial": 1,
+          "pair": 1,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 898,
+              "submitted_fps": 29.933333333333334,
+              "eligible_frames": 898,
+              "displayed_frames": 36,
+              "displayed_fps": 1.2,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 4.008908685968819,
+              "input_delivery_percent": 4.008908685968819,
+              "preview_delay_ms": {
+                "p50": 724.5,
+                "p95": 1679
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1798,
+              "submitted_fps": 29.966666666666665,
+              "eligible_frames": 1798,
+              "displayed_frames": 113,
+              "displayed_fps": 1.8833333333333333,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 6.28476084538376,
+              "input_delivery_percent": 6.28476084538376,
+              "preview_delay_ms": {
+                "p50": 4282,
+                "p95": 7739
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2247,
+            "displayed": 118,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 4,
+            "server": {
+              "received": 1348,
+              "bad_tag": 574,
+              "bad_geometry": 0,
+              "missing_input_ids": 1396,
+              "processed": 144,
+              "sent_to_encoder": 144,
+              "processing_errors": 0,
+              "pending_replaced": 303,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 143,
+            "consecutive_processed_windows": 27,
+            "server_rtp": {
+              "outbound_rtp_bytes": 2570695,
+              "outbound_rtp_packets": 2048,
+              "inbound_rtp_packets": 2688,
+              "inbound_rtp_packets_lost": 22
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 2,
+          "pair": 1,
+          "mode": "a-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 1,
+              "displayed_fps": 0.03333333333333333,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.1111111111111111,
+              "input_delivery_percent": 0.1111111111111111,
+              "preview_delay_ms": {
+                "p50": 6765,
+                "p95": 6765
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1800,
+              "submitted_fps": 30.0,
+              "eligible_frames": 1800,
+              "displayed_frames": 67,
+              "displayed_fps": 1.1166666666666667,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 3.7222222222222223,
+              "input_delivery_percent": 3.7222222222222223,
+              "preview_delay_ms": {
+                "p50": 1780,
+                "p95": 4458
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 72,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 940,
+              "bad_tag": 458,
+              "bad_geometry": 0,
+              "missing_input_ids": 1647,
+              "processed": 99,
+              "sent_to_encoder": 99,
+              "processing_errors": 0,
+              "pending_replaced": 232,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 98,
+            "consecutive_processed_windows": 22,
+            "server_rtp": {
+              "outbound_rtp_bytes": 1314946,
+              "outbound_rtp_packets": 1062,
+              "inbound_rtp_packets": 2207,
+              "inbound_rtp_packets_lost": 25
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 3,
+          "pair": 2,
+          "mode": "a-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 7,
+              "displayed_fps": 0.23333333333333334,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.7769145394006659,
+              "input_delivery_percent": 0.7769145394006659,
+              "preview_delay_ms": {
+                "p50": 4514,
+                "p95": 5610
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 147,
+              "displayed_fps": 2.45,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 8.162132148806219,
+              "input_delivery_percent": 8.162132148806219,
+              "preview_delay_ms": {
+                "p50": 278,
+                "p95": 3941
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 182,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 974,
+              "bad_tag": 227,
+              "bad_geometry": 0,
+              "missing_input_ids": 1499,
+              "processed": 196,
+              "sent_to_encoder": 196,
+              "processing_errors": 0,
+              "pending_replaced": 244,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 195,
+            "consecutive_processed_windows": 34,
+            "server_rtp": {
+              "outbound_rtp_bytes": 1577805,
+              "outbound_rtp_packets": 1312,
+              "inbound_rtp_packets": 2043,
+              "inbound_rtp_packets_lost": 2
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 4,
+          "pair": 2,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 3,
+              "displayed_fps": 0.1,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.33296337402885684,
+              "input_delivery_percent": 0.33296337402885684,
+              "preview_delay_ms": {
+                "p50": 9023,
+                "p95": 9195
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 3,
+              "displayed_fps": 0.05,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.1665741254858412,
+              "input_delivery_percent": 0.1665741254858412,
+              "preview_delay_ms": {
+                "p50": 9023,
+                "p95": 9195
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 11,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 364,
+              "bad_tag": 263,
+              "bad_geometry": 0,
+              "missing_input_ids": 1056,
+              "processed": 11,
+              "sent_to_encoder": 11,
+              "processing_errors": 0,
+              "pending_replaced": 15,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 10,
+            "consecutive_processed_windows": 3,
+            "server_rtp": {
+              "outbound_rtp_bytes": 93257,
+              "outbound_rtp_packets": 78,
+              "inbound_rtp_packets": 1503,
+              "inbound_rtp_packets_lost": 11
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 5,
+          "pair": 3,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 42,
+              "displayed_fps": 1.4,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 4.661487236403995,
+              "input_delivery_percent": 4.661487236403995,
+              "preview_delay_ms": {
+                "p50": 3440.5,
+                "p95": 6802
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 228,
+              "displayed_fps": 3.8,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 12.65963353692393,
+              "input_delivery_percent": 12.65963353692393,
+              "preview_delay_ms": {
+                "p50": 303.5,
+                "p95": 3971
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 294,
+            "unreadable_return_tags": 1,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 1250,
+              "bad_tag": 196,
+              "bad_geometry": 0,
+              "missing_input_ids": 1196,
+              "processed": 305,
+              "sent_to_encoder": 305,
+              "processing_errors": 0,
+              "pending_replaced": 433,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 304,
+            "consecutive_processed_windows": 49,
+            "server_rtp": {
+              "outbound_rtp_bytes": 1420303,
+              "outbound_rtp_packets": 1236,
+              "inbound_rtp_packets": 2517,
+              "inbound_rtp_packets_lost": 8
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 6,
+          "pair": 3,
+          "mode": "a-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 250,
+              "displayed_fps": 8.333333333333334,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 27.74694783573807,
+              "input_delivery_percent": 27.74694783573807,
+              "preview_delay_ms": {
+                "p50": 462.5,
+                "p95": 960
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 591,
+              "displayed_fps": 9.85,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 32.81510272071072,
+              "input_delivery_percent": 32.81510272071072,
+              "preview_delay_ms": {
+                "p50": 419,
+                "p95": 793
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 673,
+            "unreadable_return_tags": 1,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 1835,
+              "bad_tag": 0,
+              "bad_geometry": 0,
+              "missing_input_ids": 415,
+              "processed": 711,
+              "sent_to_encoder": 711,
+              "processing_errors": 0,
+              "pending_replaced": 860,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 710,
+            "consecutive_processed_windows": 87,
+            "server_rtp": {
+              "outbound_rtp_bytes": 4805271,
+              "outbound_rtp_packets": 4054,
+              "inbound_rtp_packets": 4393,
+              "inbound_rtp_packets_lost": 7
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 7,
+          "pair": 4,
+          "mode": "a-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 54,
+              "displayed_fps": 1.8,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 6.0,
+              "input_delivery_percent": 6.0,
+              "preview_delay_ms": {
+                "p50": 4140.0,
+                "p95": 5588
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1800,
+              "submitted_fps": 30.0,
+              "eligible_frames": 1800,
+              "displayed_frames": 72,
+              "displayed_fps": 1.2,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 4.0,
+              "input_delivery_percent": 4.0,
+              "preview_delay_ms": {
+                "p50": 3743.0,
+                "p95": 5555
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 86,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 707,
+              "bad_tag": 219,
+              "bad_geometry": 0,
+              "missing_input_ids": 1655,
+              "processed": 96,
+              "sent_to_encoder": 96,
+              "processing_errors": 0,
+              "pending_replaced": 107,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 95,
+            "consecutive_processed_windows": 40,
+            "server_rtp": {
+              "outbound_rtp_bytes": 1267312,
+              "outbound_rtp_packets": 1022,
+              "inbound_rtp_packets": 1820,
+              "inbound_rtp_packets_lost": 11
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 8,
+          "pair": 4,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 900,
+              "submitted_fps": 30.0,
+              "eligible_frames": 900,
+              "displayed_frames": 16,
+              "displayed_fps": 0.5333333333333333,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 1.7777777777777777,
+              "input_delivery_percent": 1.7777777777777777,
+              "preview_delay_ms": {
+                "p50": 6344.0,
+                "p95": 6455
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1787,
+              "submitted_fps": 29.783333333333335,
+              "eligible_frames": 1787,
+              "displayed_frames": 119,
+              "displayed_fps": 1.9833333333333334,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 6.659205372132065,
+              "input_delivery_percent": 6.659205372132065,
+              "preview_delay_ms": {
+                "p50": 687,
+                "p95": 6358
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2232,
+            "displayed": 180,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 19,
+            "server": {
+              "received": 1131,
+              "bad_tag": 445,
+              "bad_geometry": 0,
+              "missing_input_ids": 1545,
+              "processed": 230,
+              "sent_to_encoder": 230,
+              "processing_errors": 0,
+              "pending_replaced": 335,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 229,
+            "consecutive_processed_windows": 42,
+            "server_rtp": {
+              "outbound_rtp_bytes": 3521075,
+              "outbound_rtp_packets": 2818,
+              "inbound_rtp_packets": 2405,
+              "inbound_rtp_packets_lost": 3
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 9,
+          "pair": 5,
+          "mode": "b1",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 7,
+              "displayed_fps": 0.23333333333333334,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 0.7769145394006659,
+              "input_delivery_percent": 0.7769145394006659,
+              "preview_delay_ms": {
+                "p50": 541,
+                "p95": 611
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 192,
+              "displayed_fps": 3.2,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 10.660744031093836,
+              "input_delivery_percent": 10.660744031093836,
+              "preview_delay_ms": {
+                "p50": 797.0,
+                "p95": 4869
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 216,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 1196,
+              "bad_tag": 261,
+              "bad_geometry": 0,
+              "missing_input_ids": 1302,
+              "processed": 231,
+              "sent_to_encoder": 231,
+              "processing_errors": 0,
+              "pending_replaced": 432,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 230,
+            "consecutive_processed_windows": 28,
+            "server_rtp": {
+              "outbound_rtp_bytes": 3956328,
+              "outbound_rtp_packets": 3160,
+              "inbound_rtp_packets": 2486,
+              "inbound_rtp_packets_lost": 11
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        },
+        {
+          "trial": 10,
+          "pair": 5,
+          "mode": "a-01",
+          "windows": {
+            "30": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 30,
+              "submitted_frames": 901,
+              "submitted_fps": 30.033333333333335,
+              "eligible_frames": 901,
+              "displayed_frames": 162,
+              "displayed_fps": 5.4,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 17.98002219755827,
+              "input_delivery_percent": 17.98002219755827,
+              "preview_delay_ms": {
+                "p50": 346.0,
+                "p95": 550
+              }
+            },
+            "60": {
+              "measurement": "Safari submission to expected display",
+              "replay": {
+                "sha256": "74464b4092cc5f09588c0448180305db88bcd2b0f123bde5ed4b814696caea77"
+              },
+              "output_fps": 30,
+              "codec": "VP8",
+              "warmup_seconds": 10,
+              "scored_seconds": 60,
+              "submitted_frames": 1801,
+              "submitted_fps": 30.016666666666666,
+              "eligible_frames": 1801,
+              "displayed_frames": 395,
+              "displayed_fps": 6.583333333333333,
+              "finish_reason": "replay-ended",
+              "eligible_delivery_percent": 21.932259855635756,
+              "input_delivery_percent": 21.932259855635756,
+              "preview_delay_ms": {
+                "p50": 476,
+                "p95": 580
+              }
+            }
+          },
+          "whole_replay_diagnostics": {
+            "capture_mode": "manual",
+            "submitted": 2251,
+            "displayed": 465,
+            "unreadable_return_tags": 0,
+            "unmatched_returns": 0,
+            "skipped_source_frames": 0,
+            "server": {
+              "received": 1459,
+              "bad_tag": 0,
+              "bad_geometry": 0,
+              "missing_input_ids": 791,
+              "processed": 492,
+              "sent_to_encoder": 492,
+              "processing_errors": 0,
+              "pending_replaced": 605,
+              "output_replaced": 0
+            },
+            "successive_processed_windows": 491,
+            "consecutive_processed_windows": 62,
+            "server_rtp": {
+              "outbound_rtp_bytes": 7014218,
+              "outbound_rtp_packets": 5653,
+              "inbound_rtp_packets": 2947,
+              "inbound_rtp_packets_lost": 10
+            }
+          },
+          "targets": {
+            "delivery_met": false,
+            "p95_measurable": true,
+            "p95_met": false
+          }
+        }
+      ],
+      "aggregate_60_seconds": [
+        {
+          "mode": "b1",
+          "scored_seconds": 60,
+          "runs": 5,
+          "delivery_percent": {
+            "min": 0.1665741254858412,
+            "median": 6.659205372132065,
+            "max": 12.65963353692393,
+            "runs": 5
+          },
+          "preview_p95_ms": {
+            "min": 3971,
+            "median": 6358,
+            "max": 9195,
+            "runs": 5
+          }
+        },
+        {
+          "mode": "a-01",
+          "scored_seconds": 60,
+          "runs": 5,
+          "delivery_percent": {
+            "min": 3.7222222222222223,
+            "median": 8.162132148806219,
+            "max": 32.81510272071072,
+            "runs": 5
+          },
+          "preview_p95_ms": {
+            "min": 580,
+            "median": 3941,
+            "max": 5555,
+            "runs": 5
+          }
+        }
+      ],
+      "paired_changes": [
+        {
+          "pair": 1,
+          "delivery_delta_percentage_points": -2.5625386231615375,
+          "p95_delta_ms": -3281
+        },
+        {
+          "pair": 2,
+          "delivery_delta_percentage_points": 7.995558023320378,
+          "p95_delta_ms": -5254
+        },
+        {
+          "pair": 3,
+          "delivery_delta_percentage_points": 20.15546918378679,
+          "p95_delta_ms": -3178
+        },
+        {
+          "pair": 4,
+          "delivery_delta_percentage_points": -2.6592053721320648,
+          "p95_delta_ms": -803
+        },
+        {
+          "pair": 5,
+          "delivery_delta_percentage_points": 11.27151582454192,
+          "p95_delta_ms": -4289
+        }
+      ],
+      "median_paired_delivery_delta_percentage_points": 7.995558023320378,
+      "median_available_paired_p95_delta_ms": -3281,
+      "pairs_with_measurable_p95": 5,
+      "pairs_with_higher_candidate_delivery": 3,
+      "pairs_with_lower_candidate_p95": 5
+    }
+  ],
+  "interpretation": [
+    "All 20 planned replays were saved and scored. One N replay delivered no frames within the scored interval, so its p95 is unavailable.",
+    "No replay met the delivery target; no measurable p95 met the delay target.",
+    "Input gaps and unreadable incoming tags were observed, with no model-processing errors.",
+    "Only about 15% of successive processed windows were consecutive for each selected candidate. This limits the opportunity for temporal reuse, although frame-ID adjacency alone does not prove cache hits.",
+    "Preview delay is measured only on delivered frames. Missing frames and the unavailable N p95 must be considered when interpreting delay comparisons.",
+    "The first N replay was saved before a terminal-selection pause. Pressing Esc resumed the batch. Later launches write verbose server logs to files.",
+    "These paired replays describe this phone and setup. They do not establish repeatability across independent optimization sessions or isolate a causal transport mechanism."
+  ]
+}

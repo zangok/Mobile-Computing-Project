@@ -214,7 +214,7 @@
     "Session-count reduction was chosen after some N-01 scores were inspected.",
     "The common task packet mentions cache correctness.",
     "Final selection was made after development scoring and before held-out evaluation.",
-    "Paired iPhone results remain pending."
+    "The completed mobile pipeline missed deployment targets; one N replay has no measurable scored p95 and transport diagnostics show frequent input gaps and unreadable tags."
   ],
   "held_out_quality": {
     "B1": {
@@ -330,5 +330,18 @@
         }
       }
     }
+  },
+  "paired_iphone": {
+    "report": "iphone-summary.json",
+    "completed_replays": 20,
+    "pairs_per_comparison": 5,
+    "device": {
+      "model": "iPhone 11",
+      "ios_version": "27.0.1",
+      "source": "user reported"
+    },
+    "deployment_delivery_target_met_replays": 0,
+    "deployment_p95_target_met_replays": 0,
+    "unmeasurable_p95_replays": 1
   }
 }

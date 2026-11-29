@@ -66,3 +66,20 @@ Run `.\.venv\Scripts\python.exe -B final_timing.py` for the final server timing 
 The completed final batch gives medians across the five per-run server medians of 59.14 ms for B1, 39.18 ms for N, and 37.69 ms for A. Corresponding reductions versus B1 are 33.75% and 36.26%. The per-run median ranges are 50.52–59.45 ms for B1, 28.83–41.46 ms for N, and 36.47–39.17 ms for A. Median per-run p95 values are 63.93, 45.00, and 45.47 ms. A's advantage over N is smaller in these repeated final measurements than in development scoring, and their per-run ranges overlap. Keep the final measurements as the performance evidence for the selected implementations.
 
 Use the [final iPhone commands](FINAL_IPHONE.md) for five paired B1/N replays followed by five paired B1/A replays. The selected implementation and B1 run through the same service and transport path, with actual model hashes logged per trial. The previous B1/pass-through control remains available through the original server invocation. Final candidate collection enforces five pairs and uses the original 30 fps, VP8, fixed replay, and 60-second scored interval after 10 seconds of warm-up.
+
+## Completed paired iPhone results
+
+The phone was an iPhone 11 running iOS 27.0.1. The user reported that Safari remained foregrounded and Low Power Mode was off. Both five-pair batches completed, with ten replays per batch and the expected selected and B1 source hashes. The first N replay had already been saved when terminal text selection paused the service between replays. Pressing Esc resumed collection. The A launch used file-based verbose logging.
+
+| Comparison | Model | Median frame delivery | Median available run p95 | Runs with measurable p95 |
+| --- | --- | --- | --- | --- |
+| B1/N | B1 | 4.96% | 10.518 s | 5/5 |
+| B1/N | N | 0.50% | 7.954 s | 4/5 |
+| B1/A | B1 | 6.66% | 6.358 s | 5/5 |
+| B1/A | A | 8.16% | 3.941 s | 5/5 |
+
+These are medians across the five replay scores per mode, each using the 60-second interval after warm-up. One N replay delivered zero scored frames, so its p95 is undefined and omitted from the available-run delay median. Low delivery and conditional latency must be interpreted together. All twenty replays missed the 97% delivery target, and every measurable p95 exceeded 200 ms.
+
+Within matched pairs, N increased delivery in two of five pairs and had a median delivery change of -4.96 percentage points. A increased delivery in three of five pairs, with a median change of +8.00 percentage points. A's p95 was lower in all five matched pairs, with a median difference of -3.281 seconds, while absolute delay remained high and delivery remained low. The full per-trial scores and paired changes are in [the phone evidence](evidence/formal/iphone-summary.json).
+
+All phone sessions recorded zero model-processing errors and zero geometry errors. Input-frame gaps and unreadable incoming tags were frequent. Only approximately 14% of successive processed N windows and 15% of successive processed A windows had consecutive frame IDs. This limits opportunities for the temporal reuse optimization. Frame-ID adjacency alone does not prove cache hits, and the diagnostics do not isolate a single causal transport bottleneck. The results support measured offline speed improvements with preserved held-out quality and show that the current mobile pipeline misses the deployment targets. The reduced session count, fixed order, transport variation, and delay measurements conditional on delivery limit broader workflow and mobile-performance claims.
